@@ -1157,7 +1157,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button id="btn-budget-add-expense" onclick="openExpenseModal('add')" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
-              <span>+</span> เพิ่มค่าใช้จ่าย
+              <span>+</span> เพิ่มรายการค่าใช้จ่าย
             </button>
             <button type="button" onclick="navigate('vat')" class="px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5">
               <span>🧾</span> รายการถอด VAT
@@ -1289,8 +1289,8 @@
             <p id="expense-table-count-sub" class="text-[11px] text-slate-400">ทั้งหมด 0 รายการ</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openExpenseModal('add')" class="px-3.5 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 rounded-xl text-xs font-semibold transition-all">
-              + เพิ่มรายการค่าใช้จ่าย
+            <button type="button" onclick="openExpenseModal('add')" class="px-4 py-1.5 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+              <span>+</span> เพิ่มรายการค่าใช้จ่าย
             </button>
             <button type="button" onclick="navigate('vat')" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1">
               <span>🧾</span> รายการถอด VAT
@@ -1498,23 +1498,23 @@
         </div>
 
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
-          <table class="w-full text-left text-xs whitespace-nowrap">
-            <thead class="text-slate-700 font-bold border-b border-slate-200">
+          <table class="w-full text-left text-sm whitespace-nowrap">
+            <thead class="text-slate-700 font-bold text-xs sm:text-sm border-b border-slate-200">
               <tr class="border-b border-slate-200">
-                <th rowspan="2" class="py-2.5 px-3 text-center bg-slate-50 border-r border-slate-200 align-middle">ลำดับ</th>
-                <th rowspan="2" class="py-2.5 px-3 bg-slate-50 border-r border-slate-200 align-middle">รายการสินค้า</th>
-                <th rowspan="2" class="py-2.5 px-3 text-right bg-slate-50 border-r border-slate-200 align-middle">ปริมาณ</th>
-                <th colspan="3" class="py-2 px-3 text-center bg-sky-100/90 text-sky-900 border-r-2 border-sky-200">ราคาต่อหน่วย (บาท)</th>
-                <th colspan="2" class="py-2 px-3 text-center bg-amber-100/90 text-amber-900 border-r-2 border-amber-200">ราคารวม (บาท)</th>
-                <th rowspan="2" class="py-2.5 px-3 text-right bg-purple-100/80 text-brand-900 border-r border-purple-200 align-middle">ราคารวม VAT ทั้งหมด</th>
-                <th rowspan="2" class="py-2.5 px-3 bg-slate-50 align-middle">Expense ID / ใบเสร็จ</th>
+                <th rowspan="2" class="py-3 px-3.5 text-center bg-slate-50 border-r border-slate-200 align-middle">ลำดับ</th>
+                <th rowspan="2" class="py-3 px-3.5 bg-slate-50 border-r border-slate-200 align-middle">รายการสินค้า</th>
+                <th rowspan="2" class="py-3 px-3.5 text-right bg-slate-50 border-r border-slate-200 align-middle">ปริมาณ/จำนวน</th>
+                <th colspan="3" class="py-2.5 px-3.5 text-center bg-sky-100/90 text-sky-900 border-r-2 border-sky-200">ราคาต่อหน่วย (บาท)</th>
+                <th colspan="2" class="py-2.5 px-3.5 text-center bg-amber-100/90 text-amber-900 border-r-2 border-amber-200">ราคารวม (บาท)</th>
+                <th rowspan="2" class="py-3 px-3.5 text-right bg-purple-100/80 text-brand-900 border-r border-purple-200 align-middle">ราคารวม VAT ทั้งหมด</th>
+                <th rowspan="2" class="py-3 px-3.5 bg-slate-50 align-middle">Expense ID / ใบเสร็จ</th>
               </tr>
-              <tr class="text-[11px]">
-                <th class="py-2 px-3 text-right bg-sky-50/90 text-sky-800 border-r border-sky-100">ราคาต่อหน่วย</th>
-                <th class="py-2 px-3 text-right bg-sky-50/90 text-sky-800 border-r border-sky-100">ยอดซื้อไม่รวม VAT</th>
-                <th class="py-2 px-3 text-right bg-sky-50/90 text-sky-800 border-r-2 border-sky-200">VAT 7%</th>
-                <th class="py-2 px-3 text-right bg-amber-50/90 text-amber-900 border-r border-amber-100">ยอดซื้อไม่รวม VAT</th>
-                <th class="py-2 px-3 text-right bg-amber-50/90 text-amber-900 border-r-2 border-amber-200">VAT 7%</th>
+              <tr class="text-xs">
+                <th class="py-2 px-3.5 text-right bg-sky-50/90 text-sky-800 border-r border-sky-100">ราคารวม VAT/หน่วย</th>
+                <th class="py-2 px-3.5 text-right bg-sky-50/90 text-sky-800 border-r border-sky-100">ยอดซื้อไม่รวม VAT</th>
+                <th class="py-2 px-3.5 text-right bg-sky-50/90 text-sky-800 border-r-2 border-sky-200">VAT 7%</th>
+                <th class="py-2 px-3.5 text-right bg-amber-50/90 text-amber-900 border-r border-amber-100">ยอดซื้อไม่รวม VAT</th>
+                <th class="py-2 px-3.5 text-right bg-amber-50/90 text-amber-900 border-r-2 border-amber-200">VAT 7%</th>
               </tr>
             </thead>
             <tbody id="vat-detail-tbody" class="divide-y divide-slate-100">
@@ -2439,14 +2439,19 @@
           </div>
 
           <!-- Row 3: รายการ (Col F กรอกเอง) + จำนวนเงิน (Col I) -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <div class="sm:col-span-2">
               <label class="block font-semibold text-slate-700 mb-1">รายการ (Col F - กลุ่มรายการ เช่น ถ่ายเอกสาร ค่าที่พักเดินทางไปราชการ ค่าเบี้ยเลี้ยง เป็นต้น) *</label>
               <input type="text" id="exp-modal-item" required placeholder="เช่น ถ่ายเอกสาร, ค่าที่พักเดินทางไปราชการ, ค่าเบี้ยเลี้ยง" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none">
             </div>
             <div>
-              <label class="block font-semibold text-slate-700 mb-1">จำนวนเงิน (Col I) *</label>
-              <input type="number" step="0.01" min="0" id="exp-modal-amount" oninput="recalculateExpenseVatPreview()" required placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-bold text-right focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              <label class="block font-bold text-brand-800 mb-1 flex items-center gap-1">
+                <span>💰</span> จำนวนเงิน (Col I) *
+              </label>
+              <div class="relative">
+                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-brand-600 font-extrabold text-sm">฿</span>
+                <input type="number" step="0.01" min="0" id="exp-modal-amount" oninput="recalculateExpenseVatPreview()" required placeholder="0.00" class="w-full bg-purple-50/80 border-2 border-brand-400 focus:border-brand-600 rounded-xl pl-7 pr-3 py-2 text-brand-900 text-base font-extrabold text-right shadow-xs focus:ring-2 focus:ring-brand-500/40 focus:outline-none tabular-nums">
+              </div>
             </div>
           </div>
 
@@ -2503,13 +2508,10 @@
             <div id="exp-vat-section" class="hidden space-y-3 pt-2 border-t border-sky-200/80">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
-                  <p class="text-[11px] text-slate-600">กรอกเฉพาะ <strong>รายการสินค้า</strong>, <strong>ราคาต่อหน่วย (รวม VAT)</strong> และ <strong>ปริมาณ/จำนวน</strong> ระบบจะคำนวณถอด VAT 7% ให้อัตโนมัติ</p>
+                  <p class="text-[11px] text-slate-600">กรอกเฉพาะ <strong>รายการสินค้า</strong>, <strong>ปริมาณ/จำนวน</strong> และ <strong>ราคารวม VAT/หน่วย</strong> ระบบจะคำนวณถอด VAT 7% ให้อัตโนมัติ</p>
                   <span id="exp-vat-row-count-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">0 รายการ</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <button type="button" onclick="applyVatTotalToExpenseAmount()" class="px-2.5 py-1.5 bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 rounded-lg text-[11px] font-semibold transition-all">
-                    ↙ นำราคารวมใส่ช่องจำนวนเงิน
-                  </button>
                   <button type="button" onclick="addExpenseVatRow({}, true)" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold shadow-xs transition-all flex items-center gap-1">
                     <span>+</span> เพิ่มรายการสินค้า
                   </button>
@@ -2520,8 +2522,8 @@
               <div class="space-y-2">
                 <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-2 text-[11px] font-semibold text-slate-500">
                   <div class="col-span-6">รายการสินค้า</div>
-                  <div class="col-span-3 text-right">ราคาต่อหน่วย (รวม VAT)</div>
                   <div class="col-span-2 text-right">ปริมาณ/จำนวน</div>
+                  <div class="col-span-3 text-right">ราคารวม VAT/หน่วย</div>
                   <div class="col-span-1 text-center">ลบ</div>
                 </div>
                 <div id="exp-vat-rows-container" class="space-y-2 max-h-[240px] sm:max-h-[260px] overflow-y-auto overscroll-contain pr-1">
@@ -2540,13 +2542,13 @@
                     <thead class="sticky top-0 z-10 text-slate-600 font-semibold shadow-2xs">
                       <tr>
                         <th rowspan="2" class="py-1.5 px-2.5 bg-slate-50 border-b border-r border-slate-200 align-middle">รายการสินค้า</th>
-                        <th rowspan="2" class="py-1.5 px-2 text-right bg-slate-50 border-b border-r border-slate-200 align-middle">จำนวน</th>
+                        <th rowspan="2" class="py-1.5 px-2 text-right bg-slate-50 border-b border-r border-slate-200 align-middle">ปริมาณ/จำนวน</th>
                         <th colspan="3" class="py-1 px-2 text-center bg-sky-100 text-sky-900 border-b border-r-2 border-sky-200">ราคาต่อหน่วย</th>
                         <th colspan="2" class="py-1 px-2 text-center bg-amber-100 text-amber-900 border-b border-r-2 border-amber-200">ราคารวม</th>
                         <th rowspan="2" class="py-1.5 px-2.5 text-right bg-purple-100 text-brand-900 border-b border-purple-200 align-middle">ราคารวม VAT ทั้งหมด</th>
                       </tr>
                       <tr class="text-[10px]">
-                        <th class="py-1 px-2 text-right bg-sky-50 text-sky-800 border-b border-r border-sky-100">ราคา/หน่วย</th>
+                        <th class="py-1 px-2 text-right bg-sky-50 text-sky-800 border-b border-r border-sky-100">ราคารวม VAT/หน่วย</th>
                         <th class="py-1 px-2 text-right bg-sky-50 text-sky-800 border-b border-r border-sky-100">ไม่รวม VAT</th>
                         <th class="py-1 px-2 text-right bg-sky-50 text-sky-800 border-b border-r-2 border-sky-200">VAT 7%</th>
                         <th class="py-1 px-2 text-right bg-amber-50 text-amber-900 border-b border-r border-amber-100">ไม่รวม VAT</th>
@@ -8526,13 +8528,13 @@
         <div class="col-span-2 sm:col-span-1 sm:order-last flex justify-end sm:justify-center">
           <button type="button" onclick="removeExpenseVatRow(this)" title="ลบรายการสินค้านี้" class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold flex items-center justify-center transition-colors">✕</button>
         </div>
-        <div class="col-span-7 sm:col-span-3">
-          <label class="sm:hidden block text-[10px] font-semibold text-slate-500 mb-0.5">ราคาต่อหน่วย (รวม VAT)</label>
-          <input type="number" step="0.01" min="0" data-vat-field="unitPrice" value="${priceVal}" oninput="recalculateExpenseVatPreview()" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-right font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-        </div>
         <div class="col-span-5 sm:col-span-2">
           <label class="sm:hidden block text-[10px] font-semibold text-slate-500 mb-0.5">ปริมาณ/จำนวน</label>
           <input type="number" step="any" min="0" data-vat-field="qty" value="${qtyVal}" oninput="recalculateExpenseVatPreview()" placeholder="1" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-right font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div class="col-span-7 sm:col-span-3">
+          <label class="sm:hidden block text-[10px] font-semibold text-slate-500 mb-0.5">ราคารวม VAT/หน่วย</label>
+          <input type="number" step="0.01" min="0" data-vat-field="unitPrice" value="${priceVal}" oninput="recalculateExpenseVatPreview()" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-right font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
         </div>
       `;
       container.appendChild(rowDiv);
@@ -8594,7 +8596,7 @@
       const items = collectExpenseVatInputRows();
       if (items.length === 0) {
         lastVatPreviewGrandTotal = 0;
-        tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-400">กรอกรายการสินค้า ราคาต่อหน่วย และปริมาณ เพื่อคำนวณถอด VAT 7% อัตโนมัติ</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-400">กรอกรายการสินค้า ปริมาณ/จำนวน และราคารวม VAT/หน่วย เพื่อคำนวณถอด VAT 7% อัตโนมัติ</td></tr>`;
         if (tfoot) tfoot.innerHTML = '';
         if (diffBadge) diffBadge.innerHTML = '';
         if (footerSummary) footerSummary.innerHTML = '';
@@ -9074,46 +9076,50 @@
       rows.forEach((v, idx) => {
         const exp = expMap[v.expenseId];
         const canEdit = canManageBudgetExpenses() && exp && exp._index >= 0;
+        const expItemText = exp && exp.item ? ` : ${exp.item}` : '';
+        const idWithItem = `${v.expenseId || '-'}${expItemText}`;
         const idHtml = canEdit
-          ? `<button type="button" onclick="openExpenseModal('edit', ${exp._index})" class="font-bold text-brand-700 hover:underline text-left tabular-nums">${escapeHtmlStr(v.expenseId || '-')}</button>`
-          : `<span class="font-bold text-slate-700 tabular-nums">${escapeHtmlStr(v.expenseId || '-')}</span>`;
-        const expMeta = exp ? `<div class="text-[11px] text-slate-400 truncate max-w-[200px]" title="${escapeHtmlStr(exp.item || '')}">${escapeHtmlStr(exp.item || '')}${exp.date ? ' • ' + escapeHtmlStr(exp.date) : ''}</div>` : '';
+          ? `<button type="button" onclick="openExpenseModal('edit', ${exp._index})" class="text-sm sm:text-[15px] font-bold text-brand-700 hover:underline text-left tabular-nums">${escapeHtmlStr(idWithItem)}</button>`
+          : `<span class="text-sm sm:text-[15px] font-bold text-slate-700 tabular-nums">${escapeHtmlStr(idWithItem)}</span>`;
+        const expDateMeta = exp && exp.date
+          ? `<div class="text-xs text-slate-400 mt-0.5 tabular-nums">${escapeHtmlStr(exp.date)}</div>`
+          : '';
         const subBadge = exp && exp.subCategory
-          ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">${escapeHtmlStr(exp.subCategory)}</span>`
+          ? `<span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-600">${escapeHtmlStr(exp.subCategory)}</span>`
           : '';
 
         html += `
-          <tr class="hover:bg-slate-50/80 transition-colors">
-            <td class="py-2.5 px-3 text-center text-slate-400 font-medium border-r border-slate-100">${idx + 1}</td>
-            <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-normal min-w-[180px] border-r border-slate-100">
+          <tr class="hover:bg-slate-50/80 transition-colors text-sm sm:text-[15px]">
+            <td class="py-3 px-3.5 text-center text-slate-400 font-medium border-r border-slate-100 tabular-nums">${idx + 1}</td>
+            <td class="py-3 px-3.5 font-semibold text-slate-800 whitespace-normal min-w-[200px] border-r border-slate-100">
               ${escapeHtmlStr(v.itemName || '-')}${subBadge}
             </td>
-            <td class="py-2.5 px-3 text-right font-semibold text-slate-700 border-r border-slate-200 tabular-nums">${Number.isInteger(v.qty) ? v.qty.toLocaleString() : formatMoney2(v.qty)}</td>
-            <td class="py-2.5 px-3 text-right text-slate-700 bg-sky-50/35 border-r border-sky-100/80 tabular-nums">${formatMoney2(v.unitPrice)}</td>
-            <td class="py-2.5 px-3 text-right text-sky-800 bg-sky-50/35 border-r border-sky-100/80 tabular-nums">${formatMoney2(v.exVatUnit)}</td>
-            <td class="py-2.5 px-3 text-right text-sky-700 bg-sky-50/35 border-r-2 border-sky-200 tabular-nums">${formatMoney2(v.vatUnit)}</td>
-            <td class="py-2.5 px-3 text-right font-semibold text-amber-900 bg-amber-50/40 border-r border-amber-100/80 tabular-nums">${formatMoney2(v.exVatTotal)}</td>
-            <td class="py-2.5 px-3 text-right font-semibold text-amber-700 bg-amber-50/40 border-r-2 border-amber-200 tabular-nums">${formatMoney2(v.vatTotal)}</td>
-            <td class="py-2.5 px-3 text-right font-bold text-brand-700 bg-purple-50/45 border-r border-purple-100 tabular-nums">${formatMoney2(v.grandTotal)}</td>
-            <td class="py-2.5 px-3">
+            <td class="py-3 px-3.5 text-right font-semibold text-slate-700 border-r border-slate-200 tabular-nums">${Number.isInteger(v.qty) ? v.qty.toLocaleString() : formatMoney2(v.qty)}</td>
+            <td class="py-3 px-3.5 text-right text-slate-700 bg-sky-50/35 border-r border-sky-100/80 tabular-nums">${formatMoney2(v.unitPrice)}</td>
+            <td class="py-3 px-3.5 text-right text-sky-800 bg-sky-50/35 border-r border-sky-100/80 tabular-nums">${formatMoney2(v.exVatUnit)}</td>
+            <td class="py-3 px-3.5 text-right text-sky-700 bg-sky-50/35 border-r-2 border-sky-200 tabular-nums">${formatMoney2(v.vatUnit)}</td>
+            <td class="py-3 px-3.5 text-right font-semibold text-amber-900 bg-amber-50/40 border-r border-amber-100/80 tabular-nums">${formatMoney2(v.exVatTotal)}</td>
+            <td class="py-3 px-3.5 text-right font-semibold text-amber-700 bg-amber-50/40 border-r-2 border-amber-200 tabular-nums">${formatMoney2(v.vatTotal)}</td>
+            <td class="py-3 px-3.5 text-right font-bold text-brand-700 bg-purple-50/45 border-r border-purple-100 tabular-nums">${formatMoney2(v.grandTotal)}</td>
+            <td class="py-3 px-3.5 whitespace-normal min-w-[200px]">
               ${idHtml}
-              ${expMeta}
+              ${expDateMeta}
             </td>
           </tr>
         `;
       });
 
       html += `
-        <tr class="bg-slate-100 font-bold text-slate-800 border-t-2 border-slate-300">
-          <td colspan="2" class="py-3 px-3 text-right border-r border-slate-200">รวมทั้งหมด (${rows.length} รายการ)</td>
-          <td class="py-3 px-3 text-right text-slate-800 border-r border-slate-200 tabular-nums">${Number.isInteger(sumQty) ? sumQty.toLocaleString() : formatMoney2(sumQty)}</td>
-          <td class="py-3 px-3 text-right text-sky-900 bg-sky-100/70 border-r border-sky-200/80 tabular-nums">${formatMoney2(sumUnitPrice)}</td>
-          <td class="py-3 px-3 text-right text-sky-900 bg-sky-100/70 border-r border-sky-200/80 tabular-nums">${formatMoney2(sumExVatUnit)}</td>
-          <td class="py-3 px-3 text-right text-sky-900 bg-sky-100/70 border-r-2 border-sky-300 tabular-nums">${formatMoney2(sumVatUnit)}</td>
-          <td class="py-3 px-3 text-right text-amber-900 bg-amber-100/75 border-r border-amber-200/80 tabular-nums">${formatMoney2(sumExVatTotal)}</td>
-          <td class="py-3 px-3 text-right text-amber-900 bg-amber-100/75 border-r-2 border-amber-300 tabular-nums">${formatMoney2(sumVatTotal)}</td>
-          <td class="py-3 px-3 text-right text-brand-800 bg-purple-100/80 border-r border-purple-200 tabular-nums">${formatMoney2(sumGrandTotal)}</td>
-          <td class="py-3 px-3 text-left text-xs text-slate-500">${receiptSet.size} ใบเสร็จ</td>
+        <tr class="bg-slate-100 font-bold text-slate-800 text-sm sm:text-[15px] border-t-2 border-slate-300">
+          <td colspan="2" class="py-3.5 px-3.5 text-right border-r border-slate-200">รวมทั้งหมด (${rows.length} รายการ)</td>
+          <td class="py-3.5 px-3.5 text-right text-slate-800 border-r border-slate-200 tabular-nums">${Number.isInteger(sumQty) ? sumQty.toLocaleString() : formatMoney2(sumQty)}</td>
+          <td class="py-3.5 px-3.5 text-right text-sky-900 bg-sky-100/70 border-r border-sky-200/80 tabular-nums">${formatMoney2(sumUnitPrice)}</td>
+          <td class="py-3.5 px-3.5 text-right text-sky-900 bg-sky-100/70 border-r border-sky-200/80 tabular-nums">${formatMoney2(sumExVatUnit)}</td>
+          <td class="py-3.5 px-3.5 text-right text-sky-900 bg-sky-100/70 border-r-2 border-sky-300 tabular-nums">${formatMoney2(sumVatUnit)}</td>
+          <td class="py-3.5 px-3.5 text-right text-amber-900 bg-amber-100/75 border-r border-amber-200/80 tabular-nums">${formatMoney2(sumExVatTotal)}</td>
+          <td class="py-3.5 px-3.5 text-right text-amber-900 bg-amber-100/75 border-r-2 border-amber-300 tabular-nums">${formatMoney2(sumVatTotal)}</td>
+          <td class="py-3.5 px-3.5 text-right text-brand-800 bg-purple-100/80 border-r border-purple-200 tabular-nums">${formatMoney2(sumGrandTotal)}</td>
+          <td class="py-3.5 px-3.5 text-left text-sm text-slate-500">${receiptSet.size} ใบเสร็จ</td>
         </tr>
       `;
       tbody.innerHTML = html;
