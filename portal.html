@@ -2381,23 +2381,26 @@
   <!-- ============================================================== -->
   <!-- MODAL 5: เพิ่ม / แก้ไขรายการค่าใช้จ่าย (ชีท Expense & VAT)       -->
   <!-- ============================================================== -->
-  <div id="expense-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden overflow-y-auto">
-    <div class="min-h-full flex items-start justify-center p-3 sm:p-6">
-      <div id="expense-modal-card" class="bg-white rounded-3xl w-[95%] sm:w-[90%] md:w-[82%] max-w-4xl p-5 sm:p-6 card-shadow border border-slate-100 my-auto shadow-2xl relative transition-all">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-          <div>
+  <div id="expense-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden">
+    <div class="h-full w-full flex items-center justify-center p-2 sm:p-4">
+      <div id="expense-modal-card" style="max-height: 92vh; max-height: 92dvh;" class="bg-white rounded-2xl sm:rounded-3xl w-full sm:w-[92%] md:w-[86%] max-w-4xl flex flex-col overflow-hidden card-shadow border border-slate-100 shadow-2xl relative transition-all">
+        <!-- Sticky Modal Header -->
+        <div class="shrink-0 flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-3 border-b border-slate-100 bg-white">
+          <div class="min-w-0 pr-2">
             <div class="flex flex-wrap items-center gap-2">
               <h3 id="expense-modal-title" class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
                 <span>🧾</span> เพิ่มรายการค่าใช้จ่าย
               </h3>
               <span id="exp-modal-id-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-brand-700 border border-purple-200">ID: อัตโนมัติ</span>
             </div>
-            <p class="text-xs text-brand-600 mt-0.5">บันทึกลงในชีท "Expense" และเชื่อมโยงรายการสินค้าลงชีท "VAT" ด้วย Expense_ID (Col N)</p>
+            <p class="text-[11px] sm:text-xs text-brand-600 mt-0.5">บันทึกลงในชีท "Expense" และเชื่อมโยงรายการสินค้าลงชีท "VAT" ด้วย Expense_ID (Col N)</p>
           </div>
-          <button type="button" onclick="closeExpenseModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100">&times;</button>
+          <button type="button" onclick="closeExpenseModal()" class="shrink-0 text-slate-400 hover:text-slate-600 text-2xl font-bold w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100">&times;</button>
         </div>
 
-        <form id="expense-form" onsubmit="saveExpenseRecord(event)" class="space-y-4 text-xs">
+        <form id="expense-form" onsubmit="saveExpenseRecord(event)" class="flex-1 min-h-0 flex flex-col text-xs">
+          <!-- Scrollable Modal Body -->
+          <div id="expense-modal-body" class="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 space-y-4">
           <input type="hidden" id="exp-modal-mode" value="add">
           <input type="hidden" id="exp-modal-row-num" value="">
           <input type="hidden" id="exp-modal-expense-id" value="">
@@ -2499,66 +2502,77 @@
 
             <div id="exp-vat-section" class="hidden space-y-3 pt-2 border-t border-sky-200/80">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-[11px] text-slate-600">กรอกเฉพาะ <strong>รายการสินค้า</strong>, <strong>ราคาต่อหน่วย (รวม VAT)</strong> และ <strong>ปริมาณ/จำนวน</strong> ระบบจะคำนวณถอด VAT 7% ให้อัตโนมัติ</p>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="text-[11px] text-slate-600">กรอกเฉพาะ <strong>รายการสินค้า</strong>, <strong>ราคาต่อหน่วย (รวม VAT)</strong> และ <strong>ปริมาณ/จำนวน</strong> ระบบจะคำนวณถอด VAT 7% ให้อัตโนมัติ</p>
+                  <span id="exp-vat-row-count-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">0 รายการ</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
                   <button type="button" onclick="applyVatTotalToExpenseAmount()" class="px-2.5 py-1.5 bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 rounded-lg text-[11px] font-semibold transition-all">
                     ↙ นำราคารวมใส่ช่องจำนวนเงิน
                   </button>
-                  <button type="button" onclick="addExpenseVatRow()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold shadow-xs transition-all flex items-center gap-1">
+                  <button type="button" onclick="addExpenseVatRow({}, true)" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold shadow-xs transition-all flex items-center gap-1">
                     <span>+</span> เพิ่มรายการสินค้า
                   </button>
                 </div>
               </div>
 
-              <!-- User Input Rows (Only 3 fields per item) -->
+              <!-- User Input Rows (Scrollable when many items) -->
               <div class="space-y-2">
                 <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-2 text-[11px] font-semibold text-slate-500">
-                  <div class="col-span-6">รายการสินค้า (Col B)</div>
-                  <div class="col-span-3 text-right">ราคาต่อหน่วย รวม VAT (Col C)</div>
-                  <div class="col-span-2 text-right">ปริมาณ/จำนวน (Col D)</div>
+                  <div class="col-span-6">รายการสินค้า</div>
+                  <div class="col-span-3 text-right">ราคาต่อหน่วย (รวม VAT)</div>
+                  <div class="col-span-2 text-right">ปริมาณ/จำนวน</div>
                   <div class="col-span-1 text-center">ลบ</div>
                 </div>
-                <div id="exp-vat-rows-container" class="space-y-2">
+                <div id="exp-vat-rows-container" class="space-y-2 max-h-[240px] sm:max-h-[260px] overflow-y-auto overscroll-contain pr-1">
                   <!-- Dynamic rows injected by JS -->
                 </div>
               </div>
 
-              <!-- Auto-Calculated VAT 7% Breakdown Table -->
+              <!-- Auto-Calculated VAT 7% Breakdown Table (Sticky header & footer) -->
               <div class="bg-white rounded-xl border border-sky-200 overflow-hidden">
                 <div class="px-3 py-2 bg-sky-100/60 border-b border-sky-200 flex flex-wrap items-center justify-between gap-2">
                   <span class="text-[11px] font-bold text-sky-900">📊 ตารางคำนวณถอด VAT 7% อัตโนมัติ (ที่จะบันทึกลงชีท VAT)</span>
                   <span id="exp-vat-diff-badge" class="text-[11px] font-semibold"></span>
                 </div>
-                <div class="overflow-x-auto">
-                  <table class="w-full text-left text-[11px] whitespace-nowrap">
-                    <thead class="text-slate-600 font-semibold border-b border-slate-200">
-                      <tr class="border-b border-slate-200">
-                        <th rowspan="2" class="py-1.5 px-2.5 bg-slate-50 border-r border-slate-200 align-middle">รายการสินค้า</th>
-                        <th rowspan="2" class="py-1.5 px-2 text-right bg-slate-50 border-r border-slate-200 align-middle">จำนวน</th>
-                        <th colspan="3" class="py-1 px-2 text-center bg-sky-100/90 text-sky-900 border-r-2 border-sky-200">ราคาต่อหน่วย</th>
-                        <th colspan="2" class="py-1 px-2 text-center bg-amber-100/90 text-amber-900 border-r-2 border-amber-200">ราคารวม</th>
-                        <th rowspan="2" class="py-1.5 px-2.5 text-right bg-purple-100/80 text-brand-900 align-middle">ราคารวม VAT ทั้งหมด</th>
+                <div class="overflow-auto max-h-[220px] sm:max-h-[240px] overscroll-contain">
+                  <table class="w-full text-left text-[11px] whitespace-nowrap border-separate border-spacing-0">
+                    <thead class="sticky top-0 z-10 text-slate-600 font-semibold shadow-2xs">
+                      <tr>
+                        <th rowspan="2" class="py-1.5 px-2.5 bg-slate-50 border-b border-r border-slate-200 align-middle">รายการสินค้า</th>
+                        <th rowspan="2" class="py-1.5 px-2 text-right bg-slate-50 border-b border-r border-slate-200 align-middle">จำนวน</th>
+                        <th colspan="3" class="py-1 px-2 text-center bg-sky-100 text-sky-900 border-b border-r-2 border-sky-200">ราคาต่อหน่วย</th>
+                        <th colspan="2" class="py-1 px-2 text-center bg-amber-100 text-amber-900 border-b border-r-2 border-amber-200">ราคารวม</th>
+                        <th rowspan="2" class="py-1.5 px-2.5 text-right bg-purple-100 text-brand-900 border-b border-purple-200 align-middle">ราคารวม VAT ทั้งหมด</th>
                       </tr>
                       <tr class="text-[10px]">
-                        <th class="py-1 px-2 text-right bg-sky-50 text-sky-800 border-r border-sky-100">ราคา/หน่วย</th>
-                        <th class="py-1 px-2 text-right bg-sky-50 text-sky-800 border-r border-sky-100">ไม่รวม VAT</th>
-                        <th class="py-1 px-2 text-right bg-sky-50 text-sky-800 border-r-2 border-sky-200">VAT 7%</th>
-                        <th class="py-1 px-2 text-right bg-amber-50 text-amber-900 border-r border-amber-100">ไม่รวม VAT</th>
-                        <th class="py-1 px-2 text-right bg-amber-50 text-amber-900 border-r-2 border-amber-200">VAT 7%</th>
+                        <th class="py-1 px-2 text-right bg-sky-50 text-sky-800 border-b border-r border-sky-100">ราคา/หน่วย</th>
+                        <th class="py-1 px-2 text-right bg-sky-50 text-sky-800 border-b border-r border-sky-100">ไม่รวม VAT</th>
+                        <th class="py-1 px-2 text-right bg-sky-50 text-sky-800 border-b border-r-2 border-sky-200">VAT 7%</th>
+                        <th class="py-1 px-2 text-right bg-amber-50 text-amber-900 border-b border-r border-amber-100">ไม่รวม VAT</th>
+                        <th class="py-1 px-2 text-right bg-amber-50 text-amber-900 border-b border-r-2 border-amber-200">VAT 7%</th>
                       </tr>
                     </thead>
                     <tbody id="exp-vat-preview-tbody" class="divide-y divide-slate-100">
                       <!-- Populated live -->
                     </tbody>
+                    <tfoot id="exp-vat-preview-tfoot" class="sticky bottom-0 z-10 shadow-[0_-1px_3px_rgba(15,23,42,0.08)]">
+                      <!-- Sticky total row populated live -->
+                    </tfoot>
                   </table>
                 </div>
               </div>
             </div>
           </div>
+          </div>
 
-          <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100 mt-4">
-            <button type="button" onclick="closeExpenseModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium">ยกเลิก</button>
-            <button type="submit" id="exp-modal-submit-btn" class="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-semibold shadow-sm transition-all">บันทึกข้อมูล</button>
+          <!-- Sticky Modal Footer -->
+          <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 border-t border-slate-200 bg-slate-50/90">
+            <div id="exp-modal-footer-vat-summary" class="text-[11px] sm:text-xs font-semibold text-slate-500"></div>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" onclick="closeExpenseModal()" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-100 font-medium transition-colors">ยกเลิก</button>
+              <button type="submit" id="exp-modal-submit-btn" class="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-semibold shadow-sm transition-all">บันทึกข้อมูล</button>
+            </div>
           </div>
         </form>
       </div>
@@ -4659,6 +4673,7 @@
     function closeSelfAttendancePicker() {
       const modal = document.getElementById('modal-self-att-picker');
       if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     async function selectSelfAttendanceStatus(newStatus) {
@@ -4820,6 +4835,7 @@
     function closeAttendanceModal() {
       const modal = document.getElementById('attendance-modal');
       if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     function updateAttPersonCode() {
@@ -5564,6 +5580,7 @@
     function closeDonutStatusModal() {
       const modal = document.getElementById('donut-status-modal');
       if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     function onDonutModalGroupFilterChange() {
@@ -6036,6 +6053,7 @@
     function closeAuditorEditDetailModal() {
       const modal = document.getElementById('auditor-edit-detail-modal');
       if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     function renderAuditorModalTable() {
@@ -6539,6 +6557,7 @@
     function closeFinanceModal() {
       const modal = document.getElementById('finance-modal');
       if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     // Auto-pull auditor from sheet "ส่วนงาน" and switch period options
@@ -7359,6 +7378,7 @@
     function closeKpiDetailModal() {
       const modal = document.getElementById('kpi-detail-modal');
       if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     function showPendingModal() {
@@ -8475,41 +8495,53 @@
         sec.classList.remove('hidden');
         const container = document.getElementById('exp-vat-rows-container');
         if (container && container.children.length === 0) {
-          addExpenseVatRow();
+          addExpenseVatRow({}, false);
         }
         recalculateExpenseVatPreview();
+        const modalBody = document.getElementById('expense-modal-body');
+        if (modalBody) {
+          setTimeout(() => {
+            modalBody.scrollTo({ top: modalBody.scrollHeight, behavior: 'smooth' });
+          }, 50);
+        }
       } else {
         sec.classList.add('hidden');
+        recalculateExpenseVatPreview();
       }
     }
 
-    function addExpenseVatRow(prefill = {}) {
+    function addExpenseVatRow(prefill = {}, shouldFocus = false) {
       const container = document.getElementById('exp-vat-rows-container');
       if (!container) return;
       const rowDiv = document.createElement('div');
-      rowDiv.className = 'exp-vat-input-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200 shadow-2xs';
+      rowDiv.className = 'exp-vat-input-row grid grid-cols-12 gap-2 items-end sm:items-center bg-white p-2 rounded-xl border border-slate-200 shadow-2xs';
       const itemVal = prefill.itemName !== undefined ? escapeHtmlStr(prefill.itemName) : '';
       const priceVal = prefill.unitPrice !== undefined && prefill.unitPrice !== '' ? prefill.unitPrice : '';
       const qtyVal = prefill.qty !== undefined && prefill.qty !== '' ? prefill.qty : '1';
       rowDiv.innerHTML = `
-        <div class="sm:col-span-6">
+        <div class="col-span-10 sm:col-span-6">
           <label class="sm:hidden block text-[10px] font-semibold text-slate-500 mb-0.5">รายการสินค้า</label>
           <input type="text" data-vat-field="itemName" value="${itemVal}" oninput="recalculateExpenseVatPreview()" placeholder="เช่น ปากกา, กระดาษ A4" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
         </div>
-        <div class="sm:col-span-3">
+        <div class="col-span-2 sm:col-span-1 sm:order-last flex justify-end sm:justify-center">
+          <button type="button" onclick="removeExpenseVatRow(this)" title="ลบรายการสินค้านี้" class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold flex items-center justify-center transition-colors">✕</button>
+        </div>
+        <div class="col-span-7 sm:col-span-3">
           <label class="sm:hidden block text-[10px] font-semibold text-slate-500 mb-0.5">ราคาต่อหน่วย (รวม VAT)</label>
           <input type="number" step="0.01" min="0" data-vat-field="unitPrice" value="${priceVal}" oninput="recalculateExpenseVatPreview()" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-right font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
         </div>
-        <div class="sm:col-span-2">
+        <div class="col-span-5 sm:col-span-2">
           <label class="sm:hidden block text-[10px] font-semibold text-slate-500 mb-0.5">ปริมาณ/จำนวน</label>
           <input type="number" step="any" min="0" data-vat-field="qty" value="${qtyVal}" oninput="recalculateExpenseVatPreview()" placeholder="1" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-right font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-        </div>
-        <div class="sm:col-span-1 flex justify-end sm:justify-center">
-          <button type="button" onclick="removeExpenseVatRow(this)" title="ลบรายการสินค้านี้" class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold flex items-center justify-center transition-colors">✕</button>
         </div>
       `;
       container.appendChild(rowDiv);
       recalculateExpenseVatPreview();
+      if (shouldFocus) {
+        container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+        const inp = rowDiv.querySelector('[data-vat-field="itemName"]');
+        if (inp) inp.focus();
+      }
     }
 
     function removeExpenseVatRow(btn) {
@@ -8546,13 +8578,26 @@
     let lastVatPreviewGrandTotal = 0;
     function recalculateExpenseVatPreview() {
       const tbody = document.getElementById('exp-vat-preview-tbody');
+      const tfoot = document.getElementById('exp-vat-preview-tfoot');
       const diffBadge = document.getElementById('exp-vat-diff-badge');
+      const rowCountBadge = document.getElementById('exp-vat-row-count-badge');
+      const footerSummary = document.getElementById('exp-modal-footer-vat-summary');
+      const vatEnabled = !!document.getElementById('exp-modal-vat-toggle')?.checked;
+      const rowsContainer = document.getElementById('exp-vat-rows-container');
+
+      if (rowCountBadge && rowsContainer) {
+        const totalRows = rowsContainer.querySelectorAll('.exp-vat-input-row').length;
+        rowCountBadge.textContent = `${totalRows} รายการ`;
+      }
+
       if (!tbody) return;
       const items = collectExpenseVatInputRows();
       if (items.length === 0) {
         lastVatPreviewGrandTotal = 0;
         tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-400">กรอกรายการสินค้า ราคาต่อหน่วย และปริมาณ เพื่อคำนวณถอด VAT 7% อัตโนมัติ</td></tr>`;
+        if (tfoot) tfoot.innerHTML = '';
         if (diffBadge) diffBadge.innerHTML = '';
+        if (footerSummary) footerSummary.innerHTML = '';
         return;
       }
 
@@ -8565,14 +8610,14 @@
         sumGrandTotal = roundMoney2(sumGrandTotal + it.grandTotal);
         html += `
           <tr class="hover:bg-slate-50/70">
-            <td class="py-1.5 px-2.5 font-medium text-slate-800 border-r border-slate-100">${idx + 1}. ${escapeHtmlStr(it.itemName || '(ไม่ระบุชื่อ)')}</td>
-            <td class="py-1.5 px-2 text-right font-semibold text-slate-700 border-r border-slate-100">${Number.isInteger(it.qty) ? it.qty.toLocaleString() : formatMoney2(it.qty)}</td>
-            <td class="py-1.5 px-2 text-right text-sky-900 bg-sky-50/35 border-r border-sky-100/70">${formatMoney2(it.unitPrice)}</td>
-            <td class="py-1.5 px-2 text-right text-sky-800 bg-sky-50/35 border-r border-sky-100/70">${formatMoney2(it.exVatUnit)}</td>
-            <td class="py-1.5 px-2 text-right text-sky-700 bg-sky-50/35 border-r-2 border-sky-200">${formatMoney2(it.vatUnit)}</td>
-            <td class="py-1.5 px-2 text-right font-semibold text-amber-900 bg-amber-50/40 border-r border-amber-100/70">${formatMoney2(it.exVatTotal)}</td>
-            <td class="py-1.5 px-2 text-right font-semibold text-amber-800 bg-amber-50/40 border-r-2 border-amber-200">${formatMoney2(it.vatTotal)}</td>
-            <td class="py-1.5 px-2.5 text-right font-bold text-brand-700 bg-purple-50/40">${formatMoney2(it.grandTotal)}</td>
+            <td class="py-1.5 px-2.5 font-medium text-slate-800 border-b border-r border-slate-100">${idx + 1}. ${escapeHtmlStr(it.itemName || '(ไม่ระบุชื่อ)')}</td>
+            <td class="py-1.5 px-2 text-right font-semibold text-slate-700 border-b border-r border-slate-100 tabular-nums">${Number.isInteger(it.qty) ? it.qty.toLocaleString() : formatMoney2(it.qty)}</td>
+            <td class="py-1.5 px-2 text-right text-sky-900 bg-sky-50/35 border-b border-r border-sky-100/70 tabular-nums">${formatMoney2(it.unitPrice)}</td>
+            <td class="py-1.5 px-2 text-right text-sky-800 bg-sky-50/35 border-b border-r border-sky-100/70 tabular-nums">${formatMoney2(it.exVatUnit)}</td>
+            <td class="py-1.5 px-2 text-right text-sky-700 bg-sky-50/35 border-b border-r-2 border-sky-200 tabular-nums">${formatMoney2(it.vatUnit)}</td>
+            <td class="py-1.5 px-2 text-right font-semibold text-amber-900 bg-amber-50/40 border-b border-r border-amber-100/70 tabular-nums">${formatMoney2(it.exVatTotal)}</td>
+            <td class="py-1.5 px-2 text-right font-semibold text-amber-800 bg-amber-50/40 border-b border-r-2 border-amber-200 tabular-nums">${formatMoney2(it.vatTotal)}</td>
+            <td class="py-1.5 px-2.5 text-right font-bold text-brand-700 bg-purple-50/40 border-b border-purple-100 tabular-nums">${formatMoney2(it.grandTotal)}</td>
           </tr>
         `;
       });
@@ -8580,20 +8625,25 @@
       const expAmt = parseFloat(document.getElementById('exp-modal-amount')?.value) || 0;
       const isMismatch = sumGrandTotal > 0 && Math.abs(roundMoney2(sumGrandTotal - expAmt)) >= 0.01;
       const totalGrandClass = isMismatch
-        ? 'text-red-600 bg-red-100/90'
-        : 'text-brand-800 bg-purple-100/70';
+        ? 'text-red-600 bg-red-100'
+        : 'text-brand-800 bg-purple-100';
 
-      html += `
-        <tr class="bg-slate-100/80 font-bold text-slate-800 border-t-2 border-slate-200">
-          <td class="py-2 px-2.5 text-right border-r border-slate-200">รวมทั้งหมด (${items.length} รายการ)</td>
-          <td class="py-2 px-2 text-right border-r border-slate-200">${Number.isInteger(sumQty) ? sumQty.toLocaleString() : formatMoney2(sumQty)}</td>
-          <td colspan="3" class="py-2 px-2 text-center text-sky-700/60 bg-sky-100/40 border-r-2 border-sky-200">-</td>
-          <td class="py-2 px-2 text-right text-amber-900 bg-amber-100/70 border-r border-amber-200">${formatMoney2(sumExVatTotal)}</td>
-          <td class="py-2 px-2 text-right text-amber-900 bg-amber-100/70 border-r-2 border-amber-200">${formatMoney2(sumVatTotal)}</td>
-          <td class="py-2 px-2.5 text-right text-xs font-extrabold ${totalGrandClass}">${formatMoney2(sumGrandTotal)}</td>
+      const totalRowHtml = `
+        <tr class="font-bold text-slate-800">
+          <td class="py-2 px-2.5 text-right bg-slate-100 border-t-2 border-r border-slate-200">รวมทั้งหมด (${items.length} รายการ)</td>
+          <td class="py-2 px-2 text-right bg-slate-100 border-t-2 border-r border-slate-200 tabular-nums">${Number.isInteger(sumQty) ? sumQty.toLocaleString() : formatMoney2(sumQty)}</td>
+          <td colspan="3" class="py-2 px-2 text-center text-sky-700/60 bg-sky-100 border-t-2 border-r-2 border-sky-200">-</td>
+          <td class="py-2 px-2 text-right text-amber-900 bg-amber-100 border-t-2 border-r border-amber-200 tabular-nums">${formatMoney2(sumExVatTotal)}</td>
+          <td class="py-2 px-2 text-right text-amber-900 bg-amber-100 border-t-2 border-r-2 border-amber-200 tabular-nums">${formatMoney2(sumVatTotal)}</td>
+          <td class="py-2 px-2.5 text-right text-xs font-extrabold border-t-2 border-slate-200 tabular-nums ${totalGrandClass}">${formatMoney2(sumGrandTotal)}</td>
         </tr>
       `;
       tbody.innerHTML = html;
+      if (tfoot) {
+        tfoot.innerHTML = totalRowHtml;
+      } else {
+        tbody.innerHTML = html + totalRowHtml;
+      }
       lastVatPreviewGrandTotal = sumGrandTotal;
 
       if (diffBadge) {
@@ -8605,7 +8655,18 @@
             diffBadge.innerHTML = `<span class="text-red-700 bg-red-100 border border-red-200 px-2 py-0.5 rounded-full font-bold">⚠️ ไม่ตรงกับจำนวนเงิน (${diff > 0 ? '+' : ''}${formatMoney2(diff)} บาท)</span>`;
           }
         } else {
-          diffBadge.innerHTML = `<span class="text-sky-700">ราคารวม ${formatMoney2(sumGrandTotal)} บาท</span>`;
+          diffBadge.innerHTML = `<span class="text-red-700 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full font-semibold">ราคารวม ${formatMoney2(sumGrandTotal)} บาท (ยังไม่ระบุจำนวนเงิน)</span>`;
+        }
+      }
+
+      if (footerSummary) {
+        if (!vatEnabled) {
+          footerSummary.innerHTML = '';
+        } else if (isMismatch) {
+          const diff = roundMoney2(sumGrandTotal - expAmt);
+          footerSummary.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 font-bold tabular-nums">⚠️ ถอด VAT ${items.length} รายการ: ${formatMoney2(sumGrandTotal)} ฿ (ต่าง ${diff > 0 ? '+' : ''}${formatMoney2(diff)})</span>`;
+        } else {
+          footerSummary.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200 text-brand-700 font-bold tabular-nums">✓ ถอด VAT ${items.length} รายการ: ${formatMoney2(sumGrandTotal)} ฿ (ตรงยอด)</span>`;
         }
       }
     }
@@ -8703,12 +8764,16 @@
       updateExpenseModalIdBadge();
       recalculateExpenseVatPreview();
       modal.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      const modalBody = document.getElementById('expense-modal-body');
+      if (modalBody) modalBody.scrollTop = 0;
       initFlatpickr();
     }
 
     function closeExpenseModal() {
       const modal = document.getElementById('expense-modal');
       if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     async function saveExpenseRecord(event) {
@@ -9494,6 +9559,7 @@
     function closeAccount3DModal() {
       const modal = document.getElementById('account3d-modal');
       if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     async function saveAccount3DRecord(event) {
@@ -9617,6 +9683,7 @@
     function closeAccount3DOrderModal() {
       const modal = document.getElementById('account3d-order-modal');
       if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     function renderAccount3DOrderList() {
@@ -10344,6 +10411,7 @@
     function closeTrainingRecordModal() {
       const modal = document.getElementById('modal-training-record');
       if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     function onModalTrainingCourseChange() {
@@ -10475,6 +10543,7 @@
     function closeCourseManagementModal() {
       const modal = document.getElementById('modal-course-management');
       if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     function switchCourseModalTab(tab) {
@@ -10796,6 +10865,7 @@
     function closeHrRecModal() {
       const modal = document.getElementById('modal-hr-rec');
       if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
     }
 
     function openHrEditPopup(recId, idx) {
