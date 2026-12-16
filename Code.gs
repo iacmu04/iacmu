@@ -17,6 +17,8 @@ const SHEETS = {
   HOLIDAY: 'Holiday',
   BUDGET: 'Budget',
   EXPENSE: 'Expense',
+  VAT: 'VAT',
+  ACCOUNT_3D: 'รหัส 3 มิติ',
   COURSE: 'Course',
   COURSEDETAIL: 'CourseDetail',
   HRREC: 'HRRec',
@@ -117,6 +119,12 @@ function doPost(e) {
     if (typeof payload.hrData === 'string') {
       try { payload.hrData = JSON.parse(payload.hrData); } catch (e) {}
     }
+    if (typeof payload.account3dData === 'string') {
+      try { payload.account3dData = JSON.parse(payload.account3dData); } catch (e) {}
+    }
+    if (typeof payload.orderData === 'string') {
+      try { payload.orderData = JSON.parse(payload.orderData); } catch (e) {}
+    }
     
     const action = payload.action;
     const result = handleApiRequest(action, payload);
@@ -178,6 +186,12 @@ function handleApiRequest(action, data) {
       return saveExpense(data.expenseData, data.email);
     case 'deleteExpense':
       return deleteExpense(data.expenseData, data.email);
+    case 'saveAccount3D':
+      return saveAccount3D(data.account3dData, data.email);
+    case 'deleteAccount3D':
+      return deleteAccount3D(data.account3dData, data.email);
+    case 'saveAccount3DOrder':
+      return saveAccount3DOrder(data.orderData, data.email);
     case 'saveCourse':
       return saveCourse(data.courseData, data.email);
     case 'deleteCourse':
@@ -1514,11 +1528,44 @@ function repairAllSheetDates() {
 }
 
 /* =========================================================================
- * 7. ระบบจัดการค่าใช้จ่าย (ชีท Expense)
+ * 7. ระบบจัดการค่าใช้จ่ายและถอด VAT 7% (ชีท Expense & VAT)
  * ========================================================================= */
 
 /**
- * ค้นหาแถวเป้าหมายในชีท Expense โดยตรวจสอบ rowNumber ร่วมกับข้อมูลอ้างอิงเดิม
+ * ปัดเศษทศนิยม 2 ตำแหน่งอย่างแม่นยำ
+ */
+function roundMoney2_(num) {
+  const n = parseFloat(num);
+  if (!isFinite(n)) return 0;
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+
+/**
+ * สร้าง Expense_ID อัตโนมัติรูปแบบ <ปี พ.ศ.>-<ลำดับ 4 หลัก> เช่น 2570-0017
+ */
+function generateNextExpenseId_(sheet, fiscalYear) {
+  const nowBE = (new Date().getFullYear() + 543).toString();
+  const prefix = (fiscalYear || nowBE).toString().trim();
+  const lastRow = sheet.getLastRow();
+  let maxSeq = 0;
+
+  if (lastRow >= 2) {
+    const ids = sheet.getRange(2, 14, lastRow - 1, 1).getValues();
+    const re = new RegExp('^' + prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-(\\d+)$');
+    for (let i = 0; i < ids.length; i++) {
+      const val = (ids[i][0] || '').toString().trim();
+      const m = val.match(re);
+      if (m) {
+        const seq = parseInt(m[1], 10);
+        if (isFinite(seq) && seq > maxSeq) maxSeq = seq;
+      }
+    }
+  }
+  return prefix + '-' + String(maxSeq + 1).padStart(4, '0');
+}
+
+/**
+ * ค้นหาแถวเป้าหมายในชีท Expense โดยตรวจสอบ Expense_ID และ rowNumber ร่วมกับข้อมูลอ้างอิงเดิม
  */
 function findExpenseTargetRow_(sheet, expenseData) {
   const lastRow = sheet.getLastRow();
@@ -1526,23 +1573,39 @@ function findExpenseTargetRow_(sheet, expenseData) {
 
   const rowNum = parseInt(expenseData.rowNumber, 10);
   const orig = expenseData.original || {};
+  const origExpId = (orig.expenseId || expenseData.expenseId || '').toString().trim();
   const origCode = (orig.code || '').toString().trim();
   const origYear = (orig.fiscalYear || '').toString().trim();
   const origItem = (orig.item || '').toString().trim();
 
+  // ตรวจสอบด้วย rowNumber ก่อน
   if (rowNum >= 2 && rowNum <= lastRow) {
-    const rowVals = sheet.getRange(rowNum, 1, 1, 13).getValues()[0];
+    const rowVals = sheet.getRange(rowNum, 1, 1, 14).getValues()[0];
     const rCode = (rowVals[0] || '').toString().trim();
     const rYear = (rowVals[1] || '').toString().trim();
     const rItem = (rowVals[5] || '').toString().trim();
+    const rExpId = (rowVals[13] || '').toString().trim();
+    if (origExpId && rExpId === origExpId) {
+      return rowNum;
+    }
     if (!origCode || (rCode === origCode && (!origYear || rYear === origYear) && (!origItem || rItem === origItem))) {
       return rowNum;
     }
   }
 
-  // Fallback: ค้นหาจากข้อมูลเดิมกรณีมีคนแทรก/ลบแถวก่อนหน้า
+  // Fallback 1: ค้นหาจาก Expense_ID (Col N)
+  if (origExpId) {
+    const allIds = sheet.getRange(2, 14, lastRow - 1, 1).getValues();
+    for (let i = 0; i < allIds.length; i++) {
+      if ((allIds[i][0] || '').toString().trim() === origExpId) {
+        return i + 2;
+      }
+    }
+  }
+
+  // Fallback 2: ค้นหาจากข้อมูลเดิมกรณีมีคนแทรก/ลบแถวก่อนหน้า
   if (origCode) {
-    const all = sheet.getRange(2, 1, lastRow - 1, 13).getValues();
+    const all = sheet.getRange(2, 1, lastRow - 1, 14).getValues();
     for (let i = 0; i < all.length; i++) {
       const rCode = (all[i][0] || '').toString().trim();
       const rYear = (all[i][1] || '').toString().trim();
@@ -1556,9 +1619,87 @@ function findExpenseTargetRow_(sheet, expenseData) {
 }
 
 /**
- * เพิ่มหรือแก้ไขรายการค่าใช้จ่ายลงในชีท Expense
+ * บันทึก/อัปเดตรายการสินค้าถอด VAT 7% ลงชีท VAT ตาม Expense_ID
+ * Cols: A:Expense_ID, B:รายการสินค้า, C:ราคาต่อหน่วย, D:ปริมาณ,
+ *       E:ยอดซื้อไม่รวม VAT ต่อหน่วย, F:VAT ต่อหน่วย,
+ *       G:ยอดซื้อไม่รวม VAT รวม, H:VAT รวม, I:ราคารวมทั้งหมด
+ */
+function syncVatRowsForExpense_(ss, expenseId, vatEnabled, vatItems) {
+  if (!expenseId) return 0;
+  let vatSheet = ss.getSheetByName(SHEETS.VAT);
+  if (!vatSheet) {
+    if (!vatEnabled || !vatItems || vatItems.length === 0) return 0;
+    vatSheet = ss.insertSheet(SHEETS.VAT);
+    vatSheet.appendRow([
+      'Expense_ID',
+      'รายการสินค้า',
+      'ราคาต่อหน่วย',
+      'ปริมาณ',
+      'ยอดซื้อไม่รวม VAT ต่อหน่วย',
+      'VAT ต่อหน่วย',
+      'ยอดซื้อไม่รวม VAT รวม',
+      'VAT รวม',
+      'ราคารวมทั้งหมด'
+    ]);
+  }
+
+  // ลบแถวเดิมของ Expense_ID นี้ (ไล่จากล่างขึ้นบน)
+  const lastRow = vatSheet.getLastRow();
+  if (lastRow >= 2) {
+    const ids = vatSheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = ids.length - 1; i >= 0; i--) {
+      if ((ids[i][0] || '').toString().trim() === expenseId) {
+        vatSheet.deleteRow(i + 2);
+      }
+    }
+  }
+
+  if (!vatEnabled || !Array.isArray(vatItems) || vatItems.length === 0) {
+    return 0;
+  }
+
+  const rowsToInsert = [];
+  for (let i = 0; i < vatItems.length; i++) {
+    const it = vatItems[i] || {};
+    const itemName = (it.itemName || '').toString().trim();
+    const unitPrice = roundMoney2_(parseFloat((it.unitPrice || '0').toString().replace(/,/g, '')) || 0);
+    const qty = parseFloat((it.qty || '0').toString().replace(/,/g, '')) || 0;
+    if (!itemName && unitPrice <= 0) continue;
+
+    // คำนวณถอด VAT 7% อัตโนมัติ (E + F = C, G = E*D, H = F*D, I = G + H)
+    const exVatUnit = roundMoney2_(unitPrice * 100 / 107);
+    const vatUnit = roundMoney2_(unitPrice - exVatUnit);
+    const exVatTotal = roundMoney2_(exVatUnit * qty);
+    const vatTotal = roundMoney2_(vatUnit * qty);
+    const grandTotal = roundMoney2_(exVatTotal + vatTotal);
+
+    rowsToInsert.push([
+      expenseId,
+      itemName,
+      unitPrice,
+      qty,
+      exVatUnit,
+      vatUnit,
+      exVatTotal,
+      vatTotal,
+      grandTotal
+    ]);
+  }
+
+  if (rowsToInsert.length > 0) {
+    const startRow = vatSheet.getLastRow() + 1;
+    vatSheet.getRange(startRow, 1, rowsToInsert.length, 1).setNumberFormat('@');
+    vatSheet.getRange(startRow, 1, rowsToInsert.length, 9).setValues(rowsToInsert);
+    vatSheet.getRange(startRow, 3, rowsToInsert.length, 1).setNumberFormat('#,##0.00');
+    vatSheet.getRange(startRow, 5, rowsToInsert.length, 5).setNumberFormat('#,##0.00');
+  }
+  return rowsToInsert.length;
+}
+
+/**
+ * เพิ่มหรือแก้ไขรายการค่าใช้จ่ายลงในชีท Expense (+ บันทึกชีท VAT หากเลือกถอด VAT)
  * Cols: A:รหัสงบประมาณ, B:ปีงบประมาณ, C:วันที่เบิกจ่าย, D:เลขที่หนังสือ, E:เลขที่ใบตั้งหนี้,
- *       F:รายการ, G:หมวดงบ, H:หมวดย่อย, I:จำนวนเงิน, J:รายละเอียด, K:อ้างถึงหนังสือ, L:หนังสือลงวันที่, M:หมายเหตุ
+ *       F:รายการ, G:หมวดงบ, H:หมวดย่อย, I:จำนวนเงิน, J:รายละเอียด, K:อ้างถึงหนังสือ, L:หนังสือลงวันที่, M:หมายเหตุ, N:Expense_ID
  */
 function saveExpense(expenseData, email) {
   if (!expenseData) throw new Error('ไม่พบข้อมูลค่าใช้จ่าย (expenseData)');
@@ -1578,6 +1719,24 @@ function saveExpense(expenseData, email) {
     const docDateStr = expenseData.docDate ? normalizeDateBE(expenseData.docDate) : '';
     const amountNum = parseFloat((expenseData.amount || '0').toString().replace(/,/g, '')) || 0;
 
+    let targetRow = -1;
+    let expenseId = '';
+
+    if (expenseData.mode === 'edit') {
+      targetRow = findExpenseTargetRow_(sheet, expenseData);
+      if (targetRow < 2) throw new Error('ไม่พบแถวรายการค่าใช้จ่ายที่ต้องการแก้ไขในชีท Expense');
+      const existingId = (sheet.getRange(targetRow, 14).getValue() || '').toString().trim();
+      expenseId = existingId || (expenseData.expenseId || '').toString().trim() || generateNextExpenseId_(sheet, fiscalYear);
+    } else {
+      targetRow = sheet.getLastRow() + 1;
+      expenseId = generateNextExpenseId_(sheet, fiscalYear);
+    }
+
+    // ตรวจสอบหัวคอลัมน์ N หากยังไม่มี
+    if (!sheet.getRange(1, 14).getValue()) {
+      sheet.getRange(1, 14).setValue('Expense_ID');
+    }
+
     const rowValues = [
       code,
       fiscalYear,
@@ -1591,31 +1750,33 @@ function saveExpense(expenseData, email) {
       (expenseData.detail || '').toString().trim(),
       (expenseData.refDoc || '').toString().trim(),
       docDateStr,
-      (expenseData.note || '').toString().trim()
+      (expenseData.note || '').toString().trim(),
+      expenseId
     ];
 
-    let targetRow = -1;
-    if (expenseData.mode === 'edit') {
-      targetRow = findExpenseTargetRow_(sheet, expenseData);
-      if (targetRow < 2) throw new Error('ไม่พบแถวรายการค่าใช้จ่ายที่ต้องการแก้ไขในชีท Expense');
-    } else {
-      targetRow = sheet.getLastRow() + 1;
-    }
-
-    // ตั้งค่า Plain Text สำหรับคอลัมน์รหัส เลขที่ และวันที่ เพื่อป้องกัน Sheets แปลงปี พ.ศ./ค.ศ. หรือตัดเลข 0
+    // ตั้งค่า Plain Text สำหรับคอลัมน์รหัส เลขที่ วันที่ และ Expense_ID
     sheet.getRange(targetRow, 1).setNumberFormat('@');
     sheet.getRange(targetRow, 3).setNumberFormat('@');
     sheet.getRange(targetRow, 4).setNumberFormat('@');
     sheet.getRange(targetRow, 5).setNumberFormat('@');
     sheet.getRange(targetRow, 11).setNumberFormat('@');
     sheet.getRange(targetRow, 12).setNumberFormat('@');
-    sheet.getRange(targetRow, 1, 1, 13).setValues([rowValues]);
+    sheet.getRange(targetRow, 14).setNumberFormat('@');
+    sheet.getRange(targetRow, 1, 1, 14).setValues([rowValues]);
+
+    // บันทึก/อัปเดตรายการถอด VAT (หากมีการส่งข้อมูล vatEnabled มาด้วย)
+    let vatSavedCount = 0;
+    if (expenseData.vatEnabled !== undefined) {
+      vatSavedCount = syncVatRowsForExpense_(ss, expenseId, !!expenseData.vatEnabled, expenseData.vatItems || []);
+    }
 
     return {
       success: true,
       mode: expenseData.mode === 'edit' ? 'edit' : 'add',
       rowNumber: targetRow,
-      code: code
+      code: code,
+      expenseId: expenseId,
+      vatSavedCount: vatSavedCount
     };
   } finally {
     lock.releaseLock();
@@ -1623,7 +1784,7 @@ function saveExpense(expenseData, email) {
 }
 
 /**
- * ลบรายการค่าใช้จ่ายจากชีท Expense
+ * ลบรายการค่าใช้จ่ายจากชีท Expense (พร้อมลบรายการถอด VAT ที่เชื่อมโยงกัน)
  */
 function deleteExpense(expenseData, email) {
   if (!expenseData) throw new Error('ไม่พบข้อมูลสำหรับลบ (expenseData)');
@@ -1638,11 +1799,194 @@ function deleteExpense(expenseData, email) {
     const targetRow = findExpenseTargetRow_(sheet, expenseData);
     if (targetRow < 2) throw new Error('ไม่พบรายการค่าใช้จ่ายที่ต้องการลบในชีท Expense');
 
+    const expenseId = (sheet.getRange(targetRow, 14).getValue() || '').toString().trim();
     sheet.deleteRow(targetRow);
+
+    if (expenseId) {
+      syncVatRowsForExpense_(ss, expenseId, false, []);
+    }
+
+    return {
+      success: true,
+      deletedRow: targetRow,
+      deletedExpenseId: expenseId
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* =========================================================================
+ * 8. ระบบจัดการผังบัญชี 3 มิติ (ชีท รหัส 3 มิติ)
+ * ========================================================================= */
+
+/**
+ * ค้นหาแถวสุดท้ายที่มีข้อมูลจริงในคอลัมน์ A-D ของชีท รหัส 3 มิติ
+ */
+function findLastAccount3DRow_(sheet) {
+  const maxRow = sheet.getLastRow();
+  if (maxRow < 2) return 1;
+  const vals = sheet.getRange(2, 1, maxRow - 1, 4).getValues();
+  for (let i = vals.length - 1; i >= 0; i--) {
+    const hasAny = vals[i].some(function(c) { return (c || '').toString().trim() !== ''; });
+    if (hasAny) return i + 2;
+  }
+  return 1;
+}
+
+/**
+ * ค้นหาแถวเป้าหมายในชีท รหัส 3 มิติ
+ */
+function findAccount3DTargetRow_(sheet, account3dData) {
+  const lastRow = findLastAccount3DRow_(sheet);
+  if (lastRow < 2) return -1;
+
+  const rowNum = parseInt(account3dData.rowNumber, 10);
+  const orig = account3dData.original || {};
+  const origYear = (orig.fiscalYear || '').toString().trim();
+  const origSub = (orig.subCategory || '').toString().trim();
+  const origItem = (orig.item || '').toString().trim();
+  const origCode = (orig.accountCode || '').toString().trim();
+
+  if (rowNum >= 2 && rowNum <= lastRow) {
+    const rowVals = sheet.getRange(rowNum, 1, 1, 4).getValues()[0];
+    const rYear = (rowVals[0] || '').toString().trim();
+    const rSub = (rowVals[1] || '').toString().trim();
+    const rItem = (rowVals[2] || '').toString().trim();
+    const rCode = (rowVals[3] || '').toString().trim();
+    if (!origItem || (rYear === origYear && rSub === origSub && rItem === origItem && (!origCode || rCode === origCode))) {
+      return rowNum;
+    }
+  }
+
+  if (origItem || origCode) {
+    const all = sheet.getRange(2, 1, lastRow - 1, 4).getValues();
+    for (let i = 0; i < all.length; i++) {
+      const rYear = (all[i][0] || '').toString().trim();
+      const rSub = (all[i][1] || '').toString().trim();
+      const rItem = (all[i][2] || '').toString().trim();
+      const rCode = (all[i][3] || '').toString().trim();
+      if ((!origYear || rYear === origYear) && (!origSub || rSub === origSub) && rItem === origItem && (!origCode || rCode === origCode)) {
+        return i + 2;
+      }
+    }
+  }
+  return -1;
+}
+
+/**
+ * เพิ่มหรือแก้ไขรายการผังบัญชี 3 มิติ (ชีท รหัส 3 มิติ)
+ * Cols: A:ปีงบประมาณ, B:หมวดย่อย, C:รายการ, D:รหัส 3 มิติ
+ */
+function saveAccount3D(account3dData, email) {
+  if (!account3dData) throw new Error('ไม่พบข้อมูลผังบัญชี 3 มิติ (account3dData)');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const ss = getSpreadsheet();
+    let sheet = ss.getSheetByName(SHEETS.ACCOUNT_3D);
+    if (!sheet) {
+      sheet = ss.insertSheet(SHEETS.ACCOUNT_3D);
+      sheet.appendRow(['ปีงบประมาณ', 'หมวดย่อย', 'รายการ', 'รหัส 3 มิติ']);
+    }
+
+    const fiscalYear = (account3dData.fiscalYear || '').toString().trim();
+    const subCategory = (account3dData.subCategory || '').toString().trim();
+    const item = (account3dData.item || '').toString().trim();
+    const accountCode = (account3dData.accountCode || '').toString().trim();
+
+    if (!fiscalYear || !subCategory || !item || !accountCode) {
+      throw new Error('กรุณากรอกปีงบประมาณ หมวดย่อย รายการ และรหัสผังบัญชี 3 มิติให้ครบถ้วน');
+    }
+
+    let targetRow = -1;
+    if (account3dData.mode === 'edit') {
+      targetRow = findAccount3DTargetRow_(sheet, account3dData);
+      if (targetRow < 2) throw new Error('ไม่พบแถวผังบัญชี 3 มิติที่ต้องการแก้ไข');
+    } else {
+      targetRow = findLastAccount3DRow_(sheet) + 1;
+    }
+
+    sheet.getRange(targetRow, 1, 1, 4).setNumberFormat('@');
+    sheet.getRange(targetRow, 1, 1, 4).setValues([[fiscalYear, subCategory, item, accountCode]]);
+
+    return {
+      success: true,
+      mode: account3dData.mode === 'edit' ? 'edit' : 'add',
+      rowNumber: targetRow
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * ลบรายการผังบัญชี 3 มิติ (เลื่อนเฉพาะคอลัมน์ A-D เพื่อไม่กระทบโน้ตคอลัมน์อื่น)
+ */
+function deleteAccount3D(account3dData, email) {
+  if (!account3dData) throw new Error('ไม่พบข้อมูลผังบัญชี 3 มิติที่ต้องการลบ');
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const ss = getSpreadsheet();
+    const sheet = ss.getSheetByName(SHEETS.ACCOUNT_3D);
+    if (!sheet) throw new Error('ไม่พบชีท ' + SHEETS.ACCOUNT_3D);
+
+    const targetRow = findAccount3DTargetRow_(sheet, account3dData);
+    if (targetRow < 2) throw new Error('ไม่พบรายการผังบัญชี 3 มิติที่ต้องการลบ');
+
+    sheet.getRange(targetRow, 1, 1, 4).deleteCells(SpreadsheetApp.Dimension.ROWS);
+
     return {
       success: true,
       deletedRow: targetRow
     };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * บันทึกลำดับการแสดงผลหมวดย่อยของผังบัญชี 3 มิติ ลงชีท Config
+ */
+function saveAccount3DOrder(orderData, email) {
+  const orderList = Array.isArray(orderData) ? orderData : (orderData && Array.isArray(orderData.order) ? orderData.order : null);
+  if (!orderList) throw new Error('ข้อมูลลำดับหมวดย่อยไม่ถูกต้อง');
+
+  const ss = getSpreadsheet();
+  let sheet = ss.getSheetByName(SHEETS.CONFIG);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEETS.CONFIG);
+    sheet.appendRow(['Key', 'Value', 'Description', 'UpdatedAt']);
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const key = 'ACCOUNT_3D_SUBCAT_ORDER';
+    const valStr = JSON.stringify(orderList);
+    const nowStr = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'dd/MM/yyyy HH:mm') + (email ? ' โดย ' + email : '');
+    const data = sheet.getDataRange().getValues();
+    let updated = false;
+
+    for (let i = 1; i < data.length; i++) {
+      if ((data[i][0] || '').toString().trim() === key) {
+        sheet.getRange(i + 1, 2).setNumberFormat('@').setValue(valStr);
+        sheet.getRange(i + 1, 4).setValue(nowStr);
+        updated = true;
+        break;
+      }
+    }
+
+    if (!updated) {
+      const nextRow = sheet.getLastRow() + 1;
+      sheet.getRange(nextRow, 2).setNumberFormat('@');
+      sheet.getRange(nextRow, 1, 1, 4).setValues([[key, valStr, 'ลำดับการแสดงผลหมวดย่อยในหน้าผังบัญชี 3 มิติ', nowStr]]);
+    }
+
+    return { success: true, key: key, order: orderList };
   } finally {
     lock.releaseLock();
   }

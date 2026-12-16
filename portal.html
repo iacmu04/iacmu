@@ -1155,12 +1155,19 @@
             </h2>
             <p id="budget-view-subtitle" class="text-xs text-slate-400 mt-0.5">ติดตามงบประมาณและการเบิกจ่ายประจำปีงบประมาณ (เชื่อมข้อมูลชีท Budget และ Expense)</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="resetBudgetFilters()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition-all">
-              รีเซ็ตตัวกรอง
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="navigate('vat')" class="px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5">
+              <span>🧾</span> รายการถอด VAT
+            </button>
+            <button type="button" onclick="navigate('account3d')" class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5">
+              <span>📐</span> ผังบัญชี 3 มิติ
             </button>
             <button id="btn-budget-add-expense" onclick="openExpenseModal('add')" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
               <span>+</span> เพิ่มค่าใช้จ่าย
+            </button>
+            <span class="hidden sm:inline-block h-6 w-px bg-slate-200 mx-0.5"></span>
+            <button onclick="resetBudgetFilters()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition-all">
+              ↺ รีเซ็ตตัวกรอง
             </button>
           </div>
         </div>
@@ -1281,16 +1288,23 @@
             <h3 class="text-sm font-bold text-slate-800">รายละเอียดการเบิกจ่าย ปีงบประมาณ <span id="expense-table-title-year">2570</span></h3>
             <p id="expense-table-count-sub" class="text-[11px] text-slate-400">ทั้งหมด 0 รายการ</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="exportExpenseTableToExcel()" title="ส่งออกข้อมูลรายละเอียดการเบิกจ่ายเป็นไฟล์ Excel (.xlsx)" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 shadow-xs">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>ส่งออก Excel (.xlsx)</span>
             </button>
-            <button onclick="resetExpenseTableFilters()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition-all">
-              รีเซ็ตตัวกรองตาราง
-            </button>
-            <button onclick="openExpenseModal('add')" class="px-3.5 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 rounded-xl text-xs font-semibold transition-all">
+            <button type="button" onclick="openExpenseModal('add')" class="px-3.5 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 rounded-xl text-xs font-semibold transition-all">
               + เพิ่มรายการค่าใช้จ่าย
+            </button>
+            <button type="button" onclick="navigate('vat')" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1">
+              <span>🧾</span> รายการถอด VAT
+            </button>
+            <button type="button" onclick="navigate('account3d')" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1">
+              <span>📐</span> ผังบัญชี 3 มิติ
+            </button>
+            <span class="hidden sm:inline-block h-5 w-px bg-slate-200 mx-0.5"></span>
+            <button type="button" onclick="resetExpenseTableFilters()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition-all">
+              ↺ รีเซ็ตตัวกรองตาราง
             </button>
           </div>
         </div>
@@ -1369,6 +1383,212 @@
               <!-- Populated dynamically -->
             </tbody>
           </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 2.6: รายการสินค้าและสรุปการถอด VAT 7% (ชีท VAT)           -->
+    <!-- ============================================================== -->
+    <main id="view-vat" class="p-4 sm:p-6 space-y-5 hidden">
+      <!-- Top Header & Filters -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-100 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="navigate('budget')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all flex items-center gap-1">
+              <span>←</span> กลับงานงบประมาณ
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-sm">🧾</span>
+                รายการถอด VAT 7% (แยกตามรายการสินค้า)
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">สรุปรายการสินค้าและยอดถอดภาษีมูลค่าเพิ่ม 7% เชื่อมโยงจากชีท VAT และ Expense (Expense_ID)</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="exportVatTableToExcel()" class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>ส่งออก Excel (.xlsx)</span>
+            </button>
+            <button type="button" onclick="navigate('account3d')" class="px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1">
+              <span>📐</span> ผังบัญชี 3 มิติ
+            </button>
+            <button type="button" id="btn-vat-add-expense" onclick="openExpenseModal('add')" class="px-3.5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-1">
+              <span>+</span> เพิ่มรายการค่าใช้จ่าย
+            </button>
+            <span class="hidden sm:inline-block h-6 w-px bg-slate-200 mx-0.5"></span>
+            <button type="button" onclick="resetVatFilters()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition-all">
+              ↺ รีเซ็ตตัวกรอง
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">ปีงบประมาณ</label>
+            <select id="vat-filter-year" onchange="renderVatView()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+              <option value="all">ทั้งหมด</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">ใบเสร็จ / Expense_ID</label>
+            <select id="vat-filter-expense-id" onchange="renderVatView()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+              <option value="all">ทั้งหมด</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">ค้นหารายการสินค้า / ใบเสร็จ</label>
+            <input type="text" id="vat-filter-search" oninput="renderVatView()" placeholder="พิมพ์ชื่อสินค้า หรือ Expense_ID..." class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-slate-500">จำนวนรายการสินค้า</span>
+            <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center text-sm">📦</span>
+          </div>
+          <div id="vat-kpi-items" class="text-2xl font-bold text-slate-800">0 รายการ</div>
+          <div id="vat-kpi-receipts" class="text-[11px] text-slate-400 mt-1">จาก 0 ใบเสร็จ (Expense_ID)</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-slate-500">ยอดซื้อไม่รวม VAT รวม</span>
+            <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-sm">💵</span>
+          </div>
+          <div id="vat-kpi-exvat" class="text-2xl font-bold text-sky-700">฿0.00</div>
+          <div class="text-[11px] text-slate-400 mt-1">ผลรวมคอลัมน์ G (ก่อนภาษี)</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-slate-500">ยอด VAT 7% รวม</span>
+            <span class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm">📊</span>
+          </div>
+          <div id="vat-kpi-vat" class="text-2xl font-bold text-amber-600">฿0.00</div>
+          <div class="text-[11px] text-slate-400 mt-1">ผลรวมคอลัมน์ H (ภาษีมูลค่าเพิ่ม 7%)</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 card-shadow border border-brand-200 bg-gradient-to-br from-brand-50/60 to-white">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-brand-700">ราคารวมทั้งหมด (รวม VAT)</span>
+            <span class="w-8 h-8 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-sm">🧾</span>
+          </div>
+          <div id="vat-kpi-grand" class="text-2xl font-bold text-brand-700">฿0.00</div>
+          <div class="text-[11px] text-brand-600/80 mt-1">ผลรวมคอลัมน์ I (G + H)</div>
+        </div>
+      </div>
+
+      <!-- VAT Table -->
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">ตารางรายการสินค้าถอด VAT 7% ทั้งหมด</h3>
+            <p id="vat-table-count-sub" class="text-[11px] text-slate-400">แสดงทั้งหมด 0 รายการ</p>
+          </div>
+          <span class="text-[11px] text-slate-400">💡 คลิกที่รหัส Expense_ID เพื่อเปิดแก้ไขรายการค่าใช้จ่ายและรายการสินค้าในใบเสร็จนั้น</span>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-100 rounded-xl">
+          <table class="w-full text-left text-xs whitespace-nowrap">
+            <thead class="bg-sky-50/80 text-slate-700 font-bold border-b border-sky-100">
+              <tr>
+                <th class="py-2.5 px-3 text-center">ลำดับ</th>
+                <th class="py-2.5 px-3">Expense_ID / รายการเบิกจ่าย</th>
+                <th class="py-2.5 px-3">รายการสินค้า (Col B)</th>
+                <th class="py-2.5 px-3 text-right">ราคาต่อหน่วย (Col C)</th>
+                <th class="py-2.5 px-3 text-right">ปริมาณ (Col D)</th>
+                <th class="py-2.5 px-3 text-right">ไม่รวม VAT/หน่วย (Col E)</th>
+                <th class="py-2.5 px-3 text-right">VAT/หน่วย (Col F)</th>
+                <th class="py-2.5 px-3 text-right bg-sky-100/50 text-sky-800">ยอดไม่รวม VAT รวม (Col G)</th>
+                <th class="py-2.5 px-3 text-right bg-amber-50/80 text-amber-800">VAT รวม (Col H)</th>
+                <th class="py-2.5 px-3 text-right bg-brand-50/80 text-brand-800">ราคารวมทั้งหมด (Col I)</th>
+              </tr>
+            </thead>
+            <tbody id="vat-detail-tbody" class="divide-y divide-slate-100">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- VIEW 2.7: ผังบัญชี 3 มิติ (ชีท รหัส 3 มิติ)                     -->
+    <!-- ============================================================== -->
+    <main id="view-account3d" class="p-4 sm:p-6 space-y-5 hidden">
+      <!-- Top Header & Filters -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-slate-100 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="navigate('budget')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-all flex items-center gap-1">
+              <span>←</span> กลับงานงบประมาณ
+            </button>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm">📐</span>
+                ผังบัญชี 3 มิติ (รหัสงบประมาณและผังบัญชี)
+              </h2>
+              <p class="text-xs text-slate-400 mt-0.5">ข้อมูลจากชีท "รหัส 3 มิติ" เชื่อมโยงรหัสงบประมาณ (Col A) จากชีท "Budget" คลิกที่รหัสเพื่อคัดลอกได้ทันที</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="navigate('vat')" class="px-3 py-2 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1">
+              <span>🧾</span> รายการถอด VAT
+            </button>
+            <button type="button" onclick="openAccount3DOrderModal()" class="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5">
+              <span>↕️</span> จัดเรียงลำดับหมวดย่อย
+            </button>
+            <button type="button" id="btn-account3d-add" onclick="openAccount3DModal('add')" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+              <span>+</span> เพิ่มรายการผังบัญชี
+            </button>
+            <span class="hidden sm:inline-block h-6 w-px bg-slate-200 mx-0.5"></span>
+            <button type="button" onclick="resetAccount3DFilters()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-semibold transition-all">
+              ↺ รีเซ็ตตัวกรอง
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">ปีงบประมาณ</label>
+            <select id="acc3d-filter-year" onchange="renderAccount3DView()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+              <option value="all">ทั้งหมด</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">หมวดย่อย</label>
+            <select id="acc3d-filter-subcat" onchange="renderAccount3DView()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer">
+              <option value="all">ทั้งหมด</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">ค้นหารายการ / ผังบัญชี 3 มิติ</label>
+            <input type="text" id="acc3d-filter-search" oninput="renderAccount3DView()" placeholder="พิมพ์ชื่อรายการ หมวดย่อย หรือเลขผังบัญชี..." class="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+        </div>
+      </div>
+
+      <!-- Grouped Account 3D Container -->
+      <div id="account3d-groups-container" class="space-y-4">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Reference Image (Image 3 - Exact University System Screenshot) -->
+      <div class="bg-white rounded-2xl p-5 card-shadow border border-slate-100 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <span>🖼️</span> ตัวอย่างตำแหน่งการกรอกรหัสผังบัญชี 3 มิติในระบบของมหาวิทยาลัย
+            </h3>
+            <p class="text-[11px] text-slate-400">ใช้อ้างอิงตำแหน่งช่องกรอก กองทุน • หน่วยงาน • แผนงาน • ผังบัญชี • หลักสูตร • รหัสงบประมาณ • แหล่งเงินทุน</p>
+          </div>
+        </div>
+        <div class="flex justify-center bg-slate-50/70 rounded-xl p-3 sm:p-4 border border-slate-200/80 overflow-x-auto">
+          <img src="accounting_flexfield.png" alt="ตัวอย่างหน้าจอกรอกรหัสผังบัญชี 3 มิติ (72_ACCOUNTING_FLEXFIELD)" class="max-w-full h-auto rounded-lg shadow-sm border border-slate-200">
         </div>
       </div>
     </main>
@@ -2149,17 +2369,20 @@
   </div>
 
   <!-- ============================================================== -->
-  <!-- MODAL 5: เพิ่ม / แก้ไขรายการค่าใช้จ่าย (ชีท Expense)              -->
+  <!-- MODAL 5: เพิ่ม / แก้ไขรายการค่าใช้จ่าย (ชีท Expense & VAT)       -->
   <!-- ============================================================== -->
   <div id="expense-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden overflow-y-auto">
     <div class="min-h-full flex items-start justify-center p-3 sm:p-6">
-      <div class="bg-white rounded-3xl w-[94%] sm:w-[85%] md:w-[75%] max-w-3xl p-5 sm:p-6 card-shadow border border-slate-100 my-auto shadow-2xl relative">
+      <div id="expense-modal-card" class="bg-white rounded-3xl w-[95%] sm:w-[90%] md:w-[82%] max-w-4xl p-5 sm:p-6 card-shadow border border-slate-100 my-auto shadow-2xl relative transition-all">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
           <div>
-            <h3 id="expense-modal-title" class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-              <span>🧾</span> เพิ่มรายการค่าใช้จ่าย
-            </h3>
-            <p class="text-xs text-brand-600">บันทึกลงในชีท "Expense" โดยตรง</p>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 id="expense-modal-title" class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                <span>🧾</span> เพิ่มรายการค่าใช้จ่าย
+              </h3>
+              <span id="exp-modal-id-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-brand-700 border border-purple-200">ID: อัตโนมัติ</span>
+            </div>
+            <p class="text-xs text-brand-600 mt-0.5">บันทึกลงในชีท "Expense" และเชื่อมโยงรายการสินค้าลงชีท "VAT" ด้วย Expense_ID (Col N)</p>
           </div>
           <button type="button" onclick="closeExpenseModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100">&times;</button>
         </div>
@@ -2167,6 +2390,7 @@
         <form id="expense-form" onsubmit="saveExpenseRecord(event)" class="space-y-4 text-xs">
           <input type="hidden" id="exp-modal-mode" value="add">
           <input type="hidden" id="exp-modal-row-num" value="">
+          <input type="hidden" id="exp-modal-expense-id" value="">
 
           <!-- Row 1: ปีงบประมาณ + รหัสงบประมาณ (ดึงจากชีท Budget แยกกลุ่มเงินแผ่นดิน/เงินรายได้) -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2209,7 +2433,7 @@
             </div>
             <div>
               <label class="block font-semibold text-slate-700 mb-1">จำนวนเงิน (Col I) *</label>
-              <input type="number" step="0.01" min="0" id="exp-modal-amount" required placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-bold text-right focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              <input type="number" step="0.01" min="0" id="exp-modal-amount" oninput="recalculateExpenseVatPreview()" required placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-bold text-right focus:ring-2 focus:ring-brand-500 focus:outline-none">
             </div>
           </div>
 
@@ -2253,11 +2477,175 @@
             <textarea id="exp-modal-note" rows="2" placeholder="ระบุหมายเหตุเพิ่มเติม (รองรับข้อความยาว)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none resize-y"></textarea>
           </div>
 
+          <!-- Row 8: Optional VAT 7% Breakdown Toggle & Section (ชีท VAT) -->
+          <div class="rounded-2xl border border-sky-200 bg-sky-50/40 p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input type="checkbox" id="exp-modal-vat-toggle" onchange="toggleExpenseVatSection()" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-slate-300 cursor-pointer">
+                <span class="font-bold text-slate-800 text-xs sm:text-sm">🧾 ถอด VAT 7% (กรอกรายละเอียดรายการสินค้าในใบเสร็จรับเงิน)</span>
+              </label>
+              <span class="text-[11px] text-sky-700 bg-sky-100/80 px-2.5 py-0.5 rounded-full font-medium">บันทึกลงชีท "VAT" อัตโนมัติ</span>
+            </div>
+
+            <div id="exp-vat-section" class="hidden space-y-3 pt-2 border-t border-sky-200/80">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-[11px] text-slate-600">กรอกเฉพาะ <strong>รายการสินค้า</strong>, <strong>ราคาต่อหน่วย (รวม VAT)</strong> และ <strong>ปริมาณ/จำนวน</strong> ระบบจะคำนวณถอด VAT 7% ให้อัตโนมัติ</p>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="applyVatTotalToExpenseAmount()" class="px-2.5 py-1.5 bg-white hover:bg-sky-50 text-sky-700 border border-sky-300 rounded-lg text-[11px] font-semibold transition-all">
+                    ↙ นำราคารวมใส่ช่องจำนวนเงิน
+                  </button>
+                  <button type="button" onclick="addExpenseVatRow()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold shadow-xs transition-all flex items-center gap-1">
+                    <span>+</span> เพิ่มรายการสินค้า
+                  </button>
+                </div>
+              </div>
+
+              <!-- User Input Rows (Only 3 fields per item) -->
+              <div class="space-y-2">
+                <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-2 text-[11px] font-semibold text-slate-500">
+                  <div class="col-span-6">รายการสินค้า (Col B)</div>
+                  <div class="col-span-3 text-right">ราคาต่อหน่วย รวม VAT (Col C)</div>
+                  <div class="col-span-2 text-right">ปริมาณ/จำนวน (Col D)</div>
+                  <div class="col-span-1 text-center">ลบ</div>
+                </div>
+                <div id="exp-vat-rows-container" class="space-y-2">
+                  <!-- Dynamic rows injected by JS -->
+                </div>
+              </div>
+
+              <!-- Auto-Calculated VAT 7% Breakdown Table -->
+              <div class="bg-white rounded-xl border border-sky-200 overflow-hidden">
+                <div class="px-3 py-2 bg-sky-100/60 border-b border-sky-200 flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold text-sky-900">📊 ตารางคำนวณถอด VAT 7% อัตโนมัติ (ที่จะบันทึกลงชีท VAT)</span>
+                  <span id="exp-vat-diff-badge" class="text-[11px] font-semibold"></span>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-[11px] whitespace-nowrap">
+                    <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                      <tr>
+                        <th class="py-2 px-2.5">รายการสินค้า</th>
+                        <th class="py-2 px-2 text-right">ราคา/หน่วย</th>
+                        <th class="py-2 px-2 text-right">จำนวน</th>
+                        <th class="py-2 px-2 text-right">ไม่รวม VAT/หน่วย (E)</th>
+                        <th class="py-2 px-2 text-right">VAT/หน่วย (F)</th>
+                        <th class="py-2 px-2 text-right text-sky-800 bg-sky-50/70">ไม่รวม VAT รวม (G)</th>
+                        <th class="py-2 px-2 text-right text-amber-800 bg-amber-50/70">VAT รวม (H)</th>
+                        <th class="py-2 px-2.5 text-right text-brand-800 bg-brand-50/70">ราคารวมทั้งหมด (I)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="exp-vat-preview-tbody" class="divide-y divide-slate-100">
+                      <!-- Populated live -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100 mt-4">
             <button type="button" onclick="closeExpenseModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium">ยกเลิก</button>
             <button type="submit" id="exp-modal-submit-btn" class="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-semibold shadow-sm transition-all">บันทึกข้อมูล</button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL 5.1: เพิ่ม / แก้ไขรายการผังบัญชี 3 มิติ (ชีท รหัส 3 มิติ) -->
+  <!-- ============================================================== -->
+  <div id="account3d-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden overflow-y-auto">
+    <div class="min-h-full flex items-start justify-center p-3 sm:p-6">
+      <div class="bg-white rounded-3xl w-[94%] sm:w-[85%] max-w-2xl p-5 sm:p-6 card-shadow border border-slate-100 my-auto shadow-2xl relative">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+          <div>
+            <h3 id="account3d-modal-title" class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+              <span>📐</span> เพิ่มรายการผังบัญชี 3 มิติ
+            </h3>
+            <p class="text-xs text-indigo-600">บันทึกลงในชีท "รหัส 3 มิติ" โดยเลือกรหัสงบประมาณและหมวดย่อยจากชีท "Budget"</p>
+          </div>
+          <button type="button" onclick="closeAccount3DModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100">&times;</button>
+        </div>
+
+        <form id="account3d-form" onsubmit="saveAccount3DRecord(event)" class="space-y-4 text-xs">
+          <input type="hidden" id="acc3d-modal-mode" value="add">
+          <input type="hidden" id="acc3d-modal-row-num" value="">
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">ปีงบประมาณ (Col A) *</label>
+              <select id="acc3d-modal-year" onchange="onAccount3DModalYearChange()" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <option value="2570">2570</option>
+                <option value="2569">2569</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">เลือกรหัสงบประมาณ / หมวดย่อย (จากชีท Budget) *</label>
+              <select id="acc3d-modal-budget-select" onchange="onAccount3DModalBudgetSelect()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <option value="">-- เลือกรหัสงบประมาณและหมวดย่อย --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-indigo-50/60 border border-indigo-200 rounded-2xl">
+            <div>
+              <label class="block font-semibold text-indigo-800 mb-1">รหัสงบประมาณ (จากชีท Budget Col A)</label>
+              <input type="text" id="acc3d-modal-budget-code" readonly placeholder="แสดงอัตโนมัติเมื่อเลือกด้านบน" class="w-full bg-white/80 border border-indigo-200 rounded-xl px-3 py-2 text-indigo-700 font-mono font-semibold cursor-not-allowed focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-semibold text-indigo-800 mb-1">หมวดย่อย (Col B) *</label>
+              <input type="text" id="acc3d-modal-subcat" required placeholder="ดึงอัตโนมัติจาก Budget หรือพิมพ์เพิ่ม" class="w-full bg-white border border-indigo-200 rounded-xl px-3 py-2 text-slate-800 font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">รายการ (Col C) *</label>
+            <input type="text" id="acc3d-modal-item" required placeholder="เช่น ค่าเบี้ยประชุม, ถ่ายเอกสาร, สำนักงานใช้ไป" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none">
+          </div>
+
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">ผังบัญชี / รหัส 3 มิติ (Col D) *</label>
+            <input type="text" id="acc3d-modal-code" required placeholder="เช่น 0101001.7209000001.700601010000001.5010308000001.000000000.702809961700010.02" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 font-mono text-xs focus:ring-2 focus:ring-brand-500 focus:outline-none">
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-4 border-t border-slate-100 mt-4">
+            <button type="button" onclick="closeAccount3DModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium">ยกเลิก</button>
+            <button type="submit" id="acc3d-modal-submit-btn" class="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-semibold shadow-sm transition-all">บันทึกผังบัญชี</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================== -->
+  <!-- MODAL 5.2: จัดเรียงลำดับการแสดงผลหมวดย่อย (ผังบัญชี 3 มิติ)      -->
+  <!-- ============================================================== -->
+  <div id="account3d-order-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden overflow-y-auto">
+    <div class="min-h-full flex items-center justify-center p-3 sm:p-6">
+      <div class="bg-white rounded-3xl w-[94%] sm:w-[80%] max-w-lg p-5 sm:p-6 card-shadow border border-slate-100 my-auto shadow-2xl relative">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+              <span>↕️</span> จัดเรียงลำดับหมวดย่อย (ผังบัญชี 3 มิติ)
+            </h3>
+            <p class="text-[11px] text-slate-400">กดปุ่มลูกศรขึ้น/ลงเพื่อกำหนดลำดับ และกดบันทึกเพื่อใช้งานต่อในครั้งถัดไป</p>
+          </div>
+          <button type="button" onclick="closeAccount3DOrderModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100">&times;</button>
+        </div>
+
+        <div id="account3d-order-list" class="space-y-2 max-h-[55vh] overflow-y-auto py-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-slate-100 mt-4 text-xs">
+          <button type="button" onclick="resetAccount3DOrderToDefault()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl font-semibold transition-all">
+            ↺ ค่าเริ่มต้น
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeAccount3DOrderModal()" class="px-4 py-2 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 font-medium">ยกเลิก</button>
+            <button type="button" id="acc3d-order-save-btn" onclick="saveAccount3DCustomOrder()" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-semibold shadow-sm transition-all">💾 บันทึกลำดับ</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -2665,6 +3053,8 @@
       configs: { KPI_DAYS: 20 },
       budgets: [],
       expenses: [],
+      vatItems: [],
+      account3dList: [],
       courses: [],
       courseDetails: [],
       hrRecs: [],
@@ -3098,7 +3488,7 @@
       if (syncIcon) syncIcon.classList.add('sync-active');
 
       try {
-        const [deptRows, audRows, trackRows, editRows, cfgRows, offRows, holRows, budgetRows, expenseRows, courseRows, courseDetailRows, hrRecRows, trainingRows] = await Promise.all([
+        const [deptRows, audRows, trackRows, editRows, cfgRows, offRows, holRows, budgetRows, expenseRows, vatRows, account3dRows, courseRows, courseDetailRows, hrRecRows, trainingRows] = await Promise.all([
           fetchSheetData('ส่วนงาน').catch(e => []),
           fetchSheetData('ผู้ตรวจสอบ').catch(e => []),
           fetchSheetData('Tracking').catch(e => []),
@@ -3108,6 +3498,8 @@
           fetchSheetData('Holiday').catch(e => []),
           fetchSheetData('Budget').catch(e => []),
           fetchSheetData('Expense').catch(e => []),
+          fetchSheetData('VAT').catch(e => []),
+          fetchSheetData('รหัส 3 มิติ').catch(e => []),
           fetchSheetData('Course').catch(e => []),
           fetchSheetData('CourseDetail').catch(e => []),
           fetchSheetData('HRRec').catch(e => []),
@@ -3282,7 +3674,7 @@
         });
 
         // 9. Expense (คุมค่าใช้จ่าย)
-        // Cols: A:รหัสงบประมาณ, B:ปีงบประมาณ, C:วันที่เบิกจ่าย, D:เลขที่หนังสือ, E:เลขที่ใบตั้งหนี้, F:รายการ, G:หมวดงบ, H:หมวดย่อย, I:จำนวนเงิน, J:รายละเอียด, K:อ้างถึงหนังสือ, L:หนังสือลงวันที่, M:หมายเหตุ
+        // Cols: A:รหัสงบประมาณ, B:ปีงบประมาณ, C:วันที่เบิกจ่าย, D:เลขที่หนังสือ, E:เลขที่ใบตั้งหนี้, F:รายการ, G:หมวดงบ, H:หมวดย่อย, I:จำนวนเงิน, J:รายละเอียด, K:อ้างถึงหนังสือ, L:หนังสือลงวันที่, M:หมายเหตุ, N:Expense_ID
         const expenses = [];
         expenseRows.forEach((r, idx) => {
           const code = (r[0] || '').toString().trim();
@@ -3301,9 +3693,58 @@
               detail: (r[9] || '').toString().trim(),
               refDoc: (r[10] || '').toString().trim(),
               docDate: (r[11] || '').toString().trim(),
-              note: (r[12] || '').toString().trim()
+              note: (r[12] || '').toString().trim(),
+              expenseId: (r[13] || '').toString().trim()
             });
           }
+        });
+
+        // 9.1 VAT (รายการสินค้าถอด VAT 7%)
+        // Cols: A:Expense_ID, B:รายการสินค้า, C:ราคาต่อหน่วย, D:ปริมาณ, E:ยอดซื้อไม่รวม VAT ต่อหน่วย, F:VAT ต่อหน่วย, G:ยอดซื้อไม่รวม VAT รวม, H:VAT รวม, I:ราคารวมทั้งหมด
+        const vatItems = [];
+        vatRows.forEach((r, idx) => {
+          const expId = (r[0] || '').toString().trim();
+          const itemName = (r[1] || '').toString().trim();
+          if ((!expId && !itemName) || expId === 'Expense_ID' || itemName === 'รายการสินค้า') return;
+          const unitPrice = parseAmount(r[2]);
+          const qty = parseAmount(r[3]);
+          const exVatUnit = r[4] !== '' && r[4] !== undefined ? parseAmount(r[4]) : Math.round((unitPrice * 100 / 107 + Number.EPSILON) * 100) / 100;
+          const vatUnit = r[5] !== '' && r[5] !== undefined ? parseAmount(r[5]) : Math.round((unitPrice - exVatUnit + Number.EPSILON) * 100) / 100;
+          const exVatTotal = r[6] !== '' && r[6] !== undefined ? parseAmount(r[6]) : Math.round((exVatUnit * qty + Number.EPSILON) * 100) / 100;
+          const vatTotal = r[7] !== '' && r[7] !== undefined ? parseAmount(r[7]) : Math.round((vatUnit * qty + Number.EPSILON) * 100) / 100;
+          const grandTotal = r[8] !== '' && r[8] !== undefined ? parseAmount(r[8]) : Math.round((exVatTotal + vatTotal + Number.EPSILON) * 100) / 100;
+          vatItems.push({
+            sheetRow: idx + 2,
+            expenseId: expId,
+            itemName: itemName,
+            unitPrice: unitPrice,
+            qty: qty,
+            exVatUnit: exVatUnit,
+            vatUnit: vatUnit,
+            exVatTotal: exVatTotal,
+            vatTotal: vatTotal,
+            grandTotal: grandTotal
+          });
+        });
+
+        // 9.2 รหัส 3 มิติ (ผังบัญชี 3 มิติ)
+        // Cols: A:ปีงบประมาณ, B:หมวดย่อย, C:รายการ, D:รหัส 3 มิติ
+        const account3dList = [];
+        account3dRows.forEach((r, idx) => {
+          const fy = (r[0] || '').toString().trim();
+          const subCat = (r[1] || '').toString().trim();
+          const item = (r[2] || '').toString().trim();
+          const accCode = (r[3] || '').toString().trim();
+          if (!fy && !subCat && !item && !accCode) return;
+          if (fy === 'ปีงบประมาณ' || subCat === 'หมวดย่อย') return;
+          if (!item && !accCode) return;
+          account3dList.push({
+            sheetRow: idx + 2,
+            fiscalYear: fy,
+            subCategory: subCat,
+            item: item,
+            accountCode: accCode
+          });
         });
 
         // 10. Course
@@ -3405,7 +3846,7 @@
           }
         });
 
-        sheetData = { departments, auditors, trackingList, editList, officeList, holidays, configs, budgets, expenses, courses, courseDetails, hrRecs, trainings };
+        sheetData = { departments, auditors, trackingList, editList, officeList, holidays, configs, budgets, expenses, vatItems, account3dList, courses, courseDetails, hrRecs, trainings };
 
         // Populate dropdowns & matrix & calendar
         populatePersonnelDropdowns();
@@ -3424,6 +3865,10 @@
         renderHomeBudgetCard();
         populateBudgetViewFilters();
         renderBudgetView();
+        populateVatViewFilters();
+        renderVatView();
+        populateAccount3DFilters();
+        renderAccount3DView();
         renderRecentFinanceTable();
         calculateSummaryKPIs();
         renderEditSummaryTable();
@@ -3514,7 +3959,8 @@
         btn.classList.add('text-slate-400');
       });
 
-      const activeBtn = document.getElementById(`nav-btn-${viewName}`);
+      const activeNavKey = (viewName === 'vat' || viewName === 'account3d') ? 'budget' : viewName;
+      const activeBtn = document.getElementById(`nav-btn-${activeNavKey}`);
       if (activeBtn) {
         activeBtn.classList.remove('text-slate-400');
         activeBtn.classList.add('nav-item-active');
@@ -3524,6 +3970,10 @@
       document.getElementById('view-finance').classList.add('hidden');
       const vBudget = document.getElementById('view-budget');
       if (vBudget) vBudget.classList.add('hidden');
+      const vVat = document.getElementById('view-vat');
+      if (vVat) vVat.classList.add('hidden');
+      const vAccount3d = document.getElementById('view-account3d');
+      if (vAccount3d) vAccount3d.classList.add('hidden');
       const vTraining = document.getElementById('view-training');
       if (vTraining) vTraining.classList.add('hidden');
       document.getElementById('view-other').classList.add('hidden');
@@ -3537,6 +3987,18 @@
         vBudget.classList.remove('hidden');
         populateBudgetViewFilters();
         renderBudgetView();
+      }
+      else if (viewName === 'vat' && vVat) {
+        vVat.classList.remove('hidden');
+        updateBudgetPermissionsUI();
+        populateVatViewFilters();
+        renderVatView();
+      }
+      else if (viewName === 'account3d' && vAccount3d) {
+        vAccount3d.classList.remove('hidden');
+        updateBudgetPermissionsUI();
+        populateAccount3DFilters();
+        renderAccount3DView();
       }
       else if (viewName === 'training' && vTraining) {
         vTraining.classList.remove('hidden');
@@ -7348,11 +7810,13 @@
         if (allowed) expSection.classList.remove('hidden');
         else expSection.classList.add('hidden');
       }
-      const addBtnTop = document.getElementById('btn-budget-add-expense');
-      if (addBtnTop) {
-        if (allowed) addBtnTop.classList.remove('hidden');
-        else addBtnTop.classList.add('hidden');
-      }
+      ['btn-budget-add-expense', 'btn-vat-add-expense', 'btn-account3d-add'].forEach(id => {
+        const btn = document.getElementById(id);
+        if (btn) {
+          if (allowed) btn.classList.remove('hidden');
+          else btn.classList.add('hidden');
+        }
+      });
     }
 
     function renderBudgetView() {
@@ -7643,12 +8107,20 @@
           let eHtml = '';
           filteredExpenses.forEach(e => {
             const allIdx = (sheetData.expenses || []).indexOf(e);
+            const linkedVatCount = e.expenseId ? (sheetData.vatItems || []).filter(v => v.expenseId === e.expenseId).length : 0;
+            const vatBadge = linkedVatCount > 0
+              ? `<span onclick="event.stopPropagation(); navigate('vat'); setTimeout(() => { const sel = document.getElementById('vat-filter-expense-id'); if (sel) { sel.value='${escapeHtmlStr(e.expenseId)}'; renderVatView(); } }, 50);" title="คลิกดูรายการถอด VAT (${linkedVatCount} รายการ)" class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 text-sky-700 hover:bg-sky-200 cursor-pointer">VAT (${linkedVatCount})</span>`
+              : '';
+            const expIdTag = e.expenseId ? `<div class="text-[10px] font-mono text-slate-400 font-normal mt-0.5">${escapeHtmlStr(e.expenseId)}</div>` : '';
             eHtml += `
               <tr class="hover:bg-slate-50 transition-colors">
                 <td class="py-2.5 px-3 text-slate-600">${escapeHtmlStr(e.debtNo || '-')}</td>
                 <td class="py-2.5 px-3 text-slate-600">${escapeHtmlStr(e.docNo || '-')}</td>
                 <td class="py-2.5 px-3 text-slate-600 whitespace-nowrap">${escapeHtmlStr(e.date || '-')}</td>
-                <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtmlStr(e.item || '-')}</td>
+                <td class="py-2.5 px-3 font-semibold text-slate-800">
+                  <div>${escapeHtmlStr(e.item || '-')}${vatBadge}</div>
+                  ${expIdTag}
+                </td>
                 <td class="py-2.5 px-3 text-slate-600 max-w-xs">${escapeHtmlStr(e.detail || '-')}</td>
                 <td class="py-2.5 px-3 text-right font-bold text-brand-700 whitespace-nowrap">${formatMoney2(e.amount)}</td>
                 <td class="py-2.5 px-3 text-slate-600">${escapeHtmlStr(e.refDoc || '-')}</td>
@@ -7842,12 +8314,57 @@
       }
     }
 
+    function roundMoney2(num) {
+      const n = parseFloat(num);
+      if (!isFinite(n)) return 0;
+      return Math.round((n + Number.EPSILON) * 100) / 100;
+    }
+
+    function calcVat7Item(unitPriceRaw, qtyRaw) {
+      const unitPrice = roundMoney2(parseFloat((unitPriceRaw ?? '0').toString().replace(/,/g, '')) || 0);
+      const qty = parseFloat((qtyRaw ?? '0').toString().replace(/,/g, '')) || 0;
+      const exVatUnit = roundMoney2(unitPrice * 100 / 107);
+      const vatUnit = roundMoney2(unitPrice - exVatUnit);
+      const exVatTotal = roundMoney2(exVatUnit * qty);
+      const vatTotal = roundMoney2(vatUnit * qty);
+      const grandTotal = roundMoney2(exVatTotal + vatTotal);
+      return { unitPrice, qty, exVatUnit, vatUnit, exVatTotal, vatTotal, grandTotal };
+    }
+
+    function predictNextExpenseId(fiscalYear) {
+      const prefix = (fiscalYear || getCurrentThaiFiscalYearBE()).toString().trim();
+      let maxSeq = 0;
+      const re = new RegExp('^' + prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-(\\d+)$');
+      (sheetData.expenses || []).forEach(e => {
+        const m = (e.expenseId || '').toString().trim().match(re);
+        if (m) {
+          const seq = parseInt(m[1], 10);
+          if (isFinite(seq) && seq > maxSeq) maxSeq = seq;
+        }
+      });
+      return `${prefix}-${String(maxSeq + 1).padStart(4, '0')}`;
+    }
+
+    function updateExpenseModalIdBadge() {
+      const badge = document.getElementById('exp-modal-id-badge');
+      if (!badge) return;
+      const mode = document.getElementById('exp-modal-mode')?.value || 'add';
+      const existingId = (document.getElementById('exp-modal-expense-id')?.value || '').trim();
+      if (mode === 'edit' && existingId) {
+        badge.textContent = `Expense_ID: ${existingId}`;
+      } else {
+        const fy = document.getElementById('exp-modal-year')?.value || getCurrentThaiFiscalYearBE();
+        badge.textContent = `Expense_ID: ${predictNextExpenseId(fy)} (อัตโนมัติ)`;
+      }
+    }
+
     function onExpenseModalYearChange() {
       const fy = document.getElementById('exp-modal-year')?.value || getCurrentThaiFiscalYearBE();
       populateExpenseModalBudgetOptions(fy, '', '');
       document.getElementById('exp-modal-code').value = '';
       document.getElementById('exp-modal-category').value = '';
       document.getElementById('exp-modal-subcat').value = '';
+      updateExpenseModalIdBadge();
     }
 
     function onExpenseModalBudgetSelect() {
@@ -7864,6 +8381,157 @@
       document.getElementById('exp-modal-code').value = b.code || '';
       document.getElementById('exp-modal-category').value = b.category || '';
       document.getElementById('exp-modal-subcat').value = b.subCategory || '';
+    }
+
+    function toggleExpenseVatSection() {
+      const cb = document.getElementById('exp-modal-vat-toggle');
+      const sec = document.getElementById('exp-vat-section');
+      if (!cb || !sec) return;
+      if (cb.checked) {
+        sec.classList.remove('hidden');
+        const container = document.getElementById('exp-vat-rows-container');
+        if (container && container.children.length === 0) {
+          addExpenseVatRow();
+        }
+        recalculateExpenseVatPreview();
+      } else {
+        sec.classList.add('hidden');
+      }
+    }
+
+    function addExpenseVatRow(prefill = {}) {
+      const container = document.getElementById('exp-vat-rows-container');
+      if (!container) return;
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'exp-vat-input-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200 shadow-2xs';
+      const itemVal = prefill.itemName !== undefined ? escapeHtmlStr(prefill.itemName) : '';
+      const priceVal = prefill.unitPrice !== undefined && prefill.unitPrice !== '' ? prefill.unitPrice : '';
+      const qtyVal = prefill.qty !== undefined && prefill.qty !== '' ? prefill.qty : '1';
+      rowDiv.innerHTML = `
+        <div class="sm:col-span-6">
+          <label class="sm:hidden block text-[10px] font-semibold text-slate-500 mb-0.5">รายการสินค้า</label>
+          <input type="text" data-vat-field="itemName" value="${itemVal}" oninput="recalculateExpenseVatPreview()" placeholder="เช่น ปากกา, กระดาษ A4" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div class="sm:col-span-3">
+          <label class="sm:hidden block text-[10px] font-semibold text-slate-500 mb-0.5">ราคาต่อหน่วย (รวม VAT)</label>
+          <input type="number" step="0.01" min="0" data-vat-field="unitPrice" value="${priceVal}" oninput="recalculateExpenseVatPreview()" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-right font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="sm:hidden block text-[10px] font-semibold text-slate-500 mb-0.5">ปริมาณ/จำนวน</label>
+          <input type="number" step="any" min="0" data-vat-field="qty" value="${qtyVal}" oninput="recalculateExpenseVatPreview()" placeholder="1" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-right font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+        </div>
+        <div class="sm:col-span-1 flex justify-end sm:justify-center">
+          <button type="button" onclick="removeExpenseVatRow(this)" title="ลบรายการสินค้านี้" class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold flex items-center justify-center transition-colors">✕</button>
+        </div>
+      `;
+      container.appendChild(rowDiv);
+      recalculateExpenseVatPreview();
+    }
+
+    function removeExpenseVatRow(btn) {
+      const container = document.getElementById('exp-vat-rows-container');
+      if (!container) return;
+      const row = btn.closest('.exp-vat-input-row');
+      if (row) row.remove();
+      if (container.children.length === 0) {
+        addExpenseVatRow();
+      } else {
+        recalculateExpenseVatPreview();
+      }
+    }
+
+    function collectExpenseVatInputRows() {
+      const container = document.getElementById('exp-vat-rows-container');
+      if (!container) return [];
+      const rows = Array.from(container.querySelectorAll('.exp-vat-input-row'));
+      const list = [];
+      rows.forEach(r => {
+        const itemName = (r.querySelector('[data-vat-field="itemName"]')?.value || '').trim();
+        const unitPrice = parseFloat(r.querySelector('[data-vat-field="unitPrice"]')?.value) || 0;
+        const qty = parseFloat(r.querySelector('[data-vat-field="qty"]')?.value) || 0;
+        if (!itemName && unitPrice <= 0) return;
+        const calc = calcVat7Item(unitPrice, qty);
+        list.push({
+          itemName,
+          ...calc
+        });
+      });
+      return list;
+    }
+
+    let lastVatPreviewGrandTotal = 0;
+    function recalculateExpenseVatPreview() {
+      const tbody = document.getElementById('exp-vat-preview-tbody');
+      const diffBadge = document.getElementById('exp-vat-diff-badge');
+      if (!tbody) return;
+      const items = collectExpenseVatInputRows();
+      if (items.length === 0) {
+        lastVatPreviewGrandTotal = 0;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-4 text-center text-slate-400">กรอกรายการสินค้า ราคาต่อหน่วย และปริมาณ เพื่อคำนวณถอด VAT 7% อัตโนมัติ</td></tr>`;
+        if (diffBadge) diffBadge.innerHTML = '';
+        return;
+      }
+
+      let sumQty = 0, sumExVatTotal = 0, sumVatTotal = 0, sumGrandTotal = 0;
+      let html = '';
+      items.forEach((it, idx) => {
+        sumQty += it.qty;
+        sumExVatTotal = roundMoney2(sumExVatTotal + it.exVatTotal);
+        sumVatTotal = roundMoney2(sumVatTotal + it.vatTotal);
+        sumGrandTotal = roundMoney2(sumGrandTotal + it.grandTotal);
+        html += `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-1.5 px-2.5 font-medium text-slate-800">${idx + 1}. ${escapeHtmlStr(it.itemName || '(ไม่ระบุชื่อ)')}</td>
+            <td class="py-1.5 px-2 text-right text-slate-600">${formatMoney2(it.unitPrice)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-600">${Number.isInteger(it.qty) ? it.qty.toLocaleString() : formatMoney2(it.qty)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-700">${formatMoney2(it.exVatUnit)}</td>
+            <td class="py-1.5 px-2 text-right text-slate-700">${formatMoney2(it.vatUnit)}</td>
+            <td class="py-1.5 px-2 text-right font-semibold text-sky-700 bg-sky-50/40">${formatMoney2(it.exVatTotal)}</td>
+            <td class="py-1.5 px-2 text-right font-semibold text-amber-700 bg-amber-50/40">${formatMoney2(it.vatTotal)}</td>
+            <td class="py-1.5 px-2.5 text-right font-bold text-brand-700 bg-brand-50/40">${formatMoney2(it.grandTotal)}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+        <tr class="bg-slate-100/80 font-bold text-slate-800 border-t border-slate-200">
+          <td colspan="2" class="py-2 px-2.5 text-right">รวมทั้งหมด (${items.length} รายการ)</td>
+          <td class="py-2 px-2 text-right">${Number.isInteger(sumQty) ? sumQty.toLocaleString() : formatMoney2(sumQty)}</td>
+          <td colspan="2" class="py-2 px-2 text-right text-slate-400">-</td>
+          <td class="py-2 px-2 text-right text-sky-800 bg-sky-100/60">${formatMoney2(sumExVatTotal)}</td>
+          <td class="py-2 px-2 text-right text-amber-800 bg-amber-100/60">${formatMoney2(sumVatTotal)}</td>
+          <td class="py-2 px-2.5 text-right text-brand-800 bg-brand-100/60">${formatMoney2(sumGrandTotal)}</td>
+        </tr>
+      `;
+      tbody.innerHTML = html;
+      lastVatPreviewGrandTotal = sumGrandTotal;
+
+      if (diffBadge) {
+        const expAmt = parseFloat(document.getElementById('exp-modal-amount')?.value) || 0;
+        if (expAmt > 0) {
+          const diff = roundMoney2(sumGrandTotal - expAmt);
+          if (Math.abs(diff) < 0.01) {
+            diffBadge.innerHTML = `<span class="text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">✓ ตรงกับจำนวนเงินในใบเสร็จ</span>`;
+          } else {
+            diffBadge.innerHTML = `<span class="text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">⚠️ ต่างจากจำนวนเงิน ${diff > 0 ? '+' : ''}${formatMoney2(diff)} บาท</span>`;
+          }
+        } else {
+          diffBadge.innerHTML = `<span class="text-sky-700">ราคารวม ${formatMoney2(sumGrandTotal)} บาท</span>`;
+        }
+      }
+    }
+
+    function applyVatTotalToExpenseAmount() {
+      recalculateExpenseVatPreview();
+      if (lastVatPreviewGrandTotal <= 0) {
+        alert('กรุณากรอกราคาต่อหน่วยและปริมาณของรายการสินค้าก่อนครับ');
+        return;
+      }
+      const amtInput = document.getElementById('exp-modal-amount');
+      if (amtInput) {
+        amtInput.value = lastVatPreviewGrandTotal.toFixed(2);
+        recalculateExpenseVatPreview();
+      }
     }
 
     function openExpenseModal(mode, expIndex = -1) {
@@ -7884,11 +8552,17 @@
       document.getElementById('exp-modal-mode').value = mode;
       editingExpenseSnapshot = null;
 
+      const vatToggle = document.getElementById('exp-modal-vat-toggle');
+      const vatSec = document.getElementById('exp-vat-section');
+      const vatRowsContainer = document.getElementById('exp-vat-rows-container');
+      if (vatRowsContainer) vatRowsContainer.innerHTML = '';
+
       if (mode === 'edit' && expIndex >= 0 && sheetData.expenses[expIndex]) {
         const e = sheetData.expenses[expIndex];
         editingExpenseSnapshot = { ...e, expIndex };
         document.getElementById('expense-modal-title').innerHTML = '<span>✏️</span> แก้ไขรายการค่าใช้จ่าย';
         document.getElementById('exp-modal-row-num').value = e.sheetRow || '';
+        document.getElementById('exp-modal-expense-id').value = e.expenseId || '';
         ySel.value = e.fiscalYear || currentFY;
         populateExpenseModalBudgetOptions(ySel.value, e.code, e.subCategory);
         document.getElementById('exp-modal-code').value = e.code || '';
@@ -7903,9 +8577,20 @@
         document.getElementById('exp-modal-refdoc').value = e.refDoc || '';
         document.getElementById('exp-modal-docdate').value = e.docDate || '';
         document.getElementById('exp-modal-note').value = e.note || '';
+
+        const existingVatItems = e.expenseId ? (sheetData.vatItems || []).filter(v => v.expenseId === e.expenseId) : [];
+        if (existingVatItems.length > 0 && vatToggle && vatSec) {
+          vatToggle.checked = true;
+          vatSec.classList.remove('hidden');
+          existingVatItems.forEach(v => addExpenseVatRow({ itemName: v.itemName, unitPrice: v.unitPrice, qty: v.qty }));
+        } else if (vatToggle && vatSec) {
+          vatToggle.checked = false;
+          vatSec.classList.add('hidden');
+        }
       } else {
         document.getElementById('expense-modal-title').innerHTML = '<span>🧾</span> เพิ่มรายการค่าใช้จ่าย';
         document.getElementById('exp-modal-row-num').value = '';
+        document.getElementById('exp-modal-expense-id').value = '';
         ySel.value = currentFY;
         populateExpenseModalBudgetOptions(ySel.value, '', '');
         document.getElementById('exp-modal-code').value = '';
@@ -7920,8 +8605,14 @@
         document.getElementById('exp-modal-refdoc').value = '';
         document.getElementById('exp-modal-docdate').value = '';
         document.getElementById('exp-modal-note').value = '';
+        if (vatToggle && vatSec) {
+          vatToggle.checked = false;
+          vatSec.classList.add('hidden');
+        }
       }
 
+      updateExpenseModalIdBadge();
+      recalculateExpenseVatPreview();
       modal.classList.remove('hidden');
       initFlatpickr();
     }
@@ -7943,17 +8634,29 @@
         return;
       }
 
+      const vatEnabled = !!document.getElementById('exp-modal-vat-toggle')?.checked;
+      const vatItems = vatEnabled ? collectExpenseVatInputRows() : [];
+      if (vatEnabled && vatItems.length === 0) {
+        alert('กรุณากรอกรายละเอียดสินค้าอย่างน้อย 1 รายการ หรือยกเลิกการติ๊กช่อง "ถอด VAT 7%"');
+        return;
+      }
+
       const submitBtn = document.getElementById('exp-modal-submit-btn');
       const origText = submitBtn.textContent;
       submitBtn.disabled = true;
       submitBtn.textContent = 'กำลังบันทึก...';
 
       const mode = document.getElementById('exp-modal-mode').value;
+      const fyVal = document.getElementById('exp-modal-year').value.trim();
+      const existingExpId = (document.getElementById('exp-modal-expense-id')?.value || '').trim();
+      const predictedExpId = (mode === 'edit' && existingExpId) ? existingExpId : predictNextExpenseId(fyVal);
+
       const expenseObj = {
         mode: mode,
         rowNumber: parseInt(document.getElementById('exp-modal-row-num').value, 10) || 0,
+        expenseId: existingExpId,
         code: codeVal,
-        fiscalYear: document.getElementById('exp-modal-year').value.trim(),
+        fiscalYear: fyVal,
         date: document.getElementById('exp-modal-date').value.trim(),
         docNo: document.getElementById('exp-modal-docno').value.trim(),
         debtNo: document.getElementById('exp-modal-debtno').value.trim(),
@@ -7965,7 +8668,10 @@
         refDoc: document.getElementById('exp-modal-refdoc').value.trim(),
         docDate: document.getElementById('exp-modal-docdate').value.trim(),
         note: document.getElementById('exp-modal-note').value.trim(),
+        vatEnabled: vatEnabled,
+        vatItems: vatItems,
         original: editingExpenseSnapshot ? {
+          expenseId: editingExpenseSnapshot.expenseId || '',
           code: editingExpenseSnapshot.code,
           fiscalYear: editingExpenseSnapshot.fiscalYear,
           item: editingExpenseSnapshot.item
@@ -7973,21 +8679,36 @@
       };
 
       try {
-        await sendToAppsScript({
+        const res = await sendToAppsScript({
           action: 'saveExpense',
           email: currentUser ? currentUser.email : '',
           expenseData: expenseObj
         });
 
+        const finalExpId = (res && typeof res === 'object' && res.expenseId) ? res.expenseId : predictedExpId;
+
         if (mode === 'edit' && editingExpenseSnapshot && editingExpenseSnapshot.expIndex >= 0) {
           sheetData.expenses[editingExpenseSnapshot.expIndex] = {
             ...sheetData.expenses[editingExpenseSnapshot.expIndex],
-            ...expenseObj
+            ...expenseObj,
+            expenseId: finalExpId
           };
         } else {
           sheetData.expenses.push({
             sheetRow: (sheetData.expenses.length + 2),
-            ...expenseObj
+            ...expenseObj,
+            expenseId: finalExpId
+          });
+        }
+
+        // Optimistic update for sheetData.vatItems
+        sheetData.vatItems = (sheetData.vatItems || []).filter(v => v.expenseId !== finalExpId);
+        if (vatEnabled && vatItems.length > 0) {
+          vatItems.forEach(v => {
+            sheetData.vatItems.push({
+              expenseId: finalExpId,
+              ...v
+            });
           });
         }
 
@@ -7995,7 +8716,10 @@
         renderHomeBudgetCard();
         populateBudgetViewFilters();
         renderBudgetView();
-        alert(mode === 'edit' ? 'แก้ไขข้อมูลค่าใช้จ่ายเรียบร้อยแล้ว!' : 'เพิ่มรายการค่าใช้จ่ายเรียบร้อยแล้ว!');
+        populateVatViewFilters();
+        renderVatView();
+        const vatMsg = vatEnabled ? ` (พร้อมถอด VAT ${vatItems.length} รายการสินค้า รหัส ${finalExpId})` : ` (รหัส ${finalExpId})`;
+        alert((mode === 'edit' ? 'แก้ไขข้อมูลค่าใช้จ่ายเรียบร้อยแล้ว!' : 'เพิ่มรายการค่าใช้จ่ายเรียบร้อยแล้ว!') + vatMsg);
         setTimeout(() => syncAllSheetData(false), 1800);
       } catch (err) {
         alert('บันทึกค่าใช้จ่ายไม่สำเร็จ: ' + (err.message || err));
@@ -8012,7 +8736,9 @@
       }
       const target = sheetData.expenses[expIndex];
       if (!target) return;
-      if (!confirm(`ต้องการลบรายการ "${target.item}" (${formatMoney2(target.amount)} บาท) ใช่หรือไม่?`)) return;
+      const linkedVatCount = target.expenseId ? (sheetData.vatItems || []).filter(v => v.expenseId === target.expenseId).length : 0;
+      const vatWarn = linkedVatCount > 0 ? `\n(จะลบรายการสินค้าถอด VAT ที่เชื่อมโยงจำนวน ${linkedVatCount} รายการด้วย)` : '';
+      if (!confirm(`ต้องการลบรายการ "${target.item}" (${formatMoney2(target.amount)} บาท)${vatWarn} ใช่หรือไม่?`)) return;
 
       try {
         await sendToAppsScript({
@@ -8020,7 +8746,9 @@
           email: currentUser ? currentUser.email : '',
           expenseData: {
             rowNumber: target.sheetRow || (expIndex + 2),
+            expenseId: target.expenseId || '',
             original: {
+              expenseId: target.expenseId || '',
               code: target.code,
               fiscalYear: target.fiscalYear,
               item: target.item
@@ -8028,15 +8756,797 @@
           }
         });
 
+        const removedId = target.expenseId;
         sheetData.expenses.splice(expIndex, 1);
+        if (removedId) {
+          sheetData.vatItems = (sheetData.vatItems || []).filter(v => v.expenseId !== removedId);
+        }
         renderHomeBudgetCard();
         populateBudgetViewFilters();
         renderBudgetView();
+        populateVatViewFilters();
+        renderVatView();
         alert('ลบรายการค่าใช้จ่ายเรียบร้อยแล้ว!');
         setTimeout(() => syncAllSheetData(false), 1800);
       } catch (err) {
         alert('ลบรายการไม่สำเร็จ: ' + (err.message || err));
       }
+    }
+
+    // -------------------------------------------------------------
+    // VIEW 2.6: รายการถอด VAT 7% (ชีท VAT)
+    // -------------------------------------------------------------
+    function getExpenseByIdMap() {
+      const map = {};
+      (sheetData.expenses || []).forEach((e, idx) => {
+        if (e.expenseId) map[e.expenseId] = { ...e, _index: idx };
+      });
+      return map;
+    }
+
+    function populateVatViewFilters() {
+      const ySel = document.getElementById('vat-filter-year');
+      const eSel = document.getElementById('vat-filter-expense-id');
+      const expMap = getExpenseByIdMap();
+      const items = sheetData.vatItems || [];
+
+      if (ySel) {
+        const prevY = ySel.value || 'all';
+        const yearSet = new Set(getSortedBudgetYears());
+        items.forEach(v => {
+          const exp = expMap[v.expenseId];
+          const fy = exp?.fiscalYear || (v.expenseId ? v.expenseId.split('-')[0] : '');
+          if (fy) yearSet.add(fy);
+        });
+        const sortedYears = Array.from(yearSet).sort((a, b) => Number(b) - Number(a));
+        ySel.innerHTML = `<option value="all">ทั้งหมด</option>` + sortedYears.map(y => `<option value="${escapeHtmlStr(y)}">ปีงบประมาณ ${escapeHtmlStr(y)}</option>`).join('');
+        if (Array.from(ySel.options).some(o => o.value === prevY)) ySel.value = prevY;
+      }
+
+      if (eSel) {
+        const prevE = eSel.value || 'all';
+        const idSet = new Set();
+        items.forEach(v => { if (v.expenseId) idSet.add(v.expenseId); });
+        const sortedIds = Array.from(idSet).sort();
+        eSel.innerHTML = `<option value="all">ทั้งหมด (${sortedIds.length} ใบเสร็จ)</option>` + sortedIds.map(id => {
+          const exp = expMap[id];
+          const label = exp ? `${id} — ${exp.item}${exp.date ? ' (' + exp.date + ')' : ''}` : id;
+          return `<option value="${escapeHtmlStr(id)}">${escapeHtmlStr(label)}</option>`;
+        }).join('');
+        if (Array.from(eSel.options).some(o => o.value === prevE)) eSel.value = prevE;
+      }
+    }
+
+    function resetVatFilters() {
+      const ySel = document.getElementById('vat-filter-year');
+      const eSel = document.getElementById('vat-filter-expense-id');
+      const sInp = document.getElementById('vat-filter-search');
+      if (ySel) ySel.value = 'all';
+      if (eSel) eSel.value = 'all';
+      if (sInp) sInp.value = '';
+      renderVatView();
+    }
+
+    function getFilteredVatRows() {
+      const yFilter = document.getElementById('vat-filter-year')?.value || 'all';
+      const eFilter = document.getElementById('vat-filter-expense-id')?.value || 'all';
+      const searchQ = (document.getElementById('vat-filter-search')?.value || '').trim().toLowerCase();
+      const expMap = getExpenseByIdMap();
+
+      return (sheetData.vatItems || []).filter(v => {
+        const exp = expMap[v.expenseId];
+        const fy = (exp?.fiscalYear || (v.expenseId ? v.expenseId.split('-')[0] : '')).toString().trim();
+        if (yFilter !== 'all' && fy !== yFilter) return false;
+        if (eFilter !== 'all' && v.expenseId !== eFilter) return false;
+        if (searchQ) {
+          const hay = `${v.expenseId} ${v.itemName} ${exp?.item || ''} ${exp?.detail || ''}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderVatView() {
+      const tbody = document.getElementById('vat-detail-tbody');
+      if (!tbody) return;
+      const expMap = getExpenseByIdMap();
+      const rows = getFilteredVatRows();
+
+      let sumUnitPrice = 0, sumQty = 0, sumExVatUnit = 0, sumVatUnit = 0, sumExVatTotal = 0, sumVatTotal = 0, sumGrandTotal = 0;
+      const receiptSet = new Set();
+
+      rows.forEach(v => {
+        if (v.expenseId) receiptSet.add(v.expenseId);
+        sumUnitPrice = roundMoney2(sumUnitPrice + (v.unitPrice || 0));
+        sumQty += (v.qty || 0);
+        sumExVatUnit = roundMoney2(sumExVatUnit + (v.exVatUnit || 0));
+        sumVatUnit = roundMoney2(sumVatUnit + (v.vatUnit || 0));
+        sumExVatTotal = roundMoney2(sumExVatTotal + (v.exVatTotal || 0));
+        sumVatTotal = roundMoney2(sumVatTotal + (v.vatTotal || 0));
+        sumGrandTotal = roundMoney2(sumGrandTotal + (v.grandTotal || 0));
+      });
+
+      const elItems = document.getElementById('vat-kpi-items');
+      const elReceipts = document.getElementById('vat-kpi-receipts');
+      const elExVat = document.getElementById('vat-kpi-exvat');
+      const elVat = document.getElementById('vat-kpi-vat');
+      const elGrand = document.getElementById('vat-kpi-grand');
+      const elSub = document.getElementById('vat-table-count-sub');
+
+      if (elItems) elItems.textContent = `${rows.length.toLocaleString()} รายการ`;
+      if (elReceipts) elReceipts.textContent = `จาก ${receiptSet.size.toLocaleString()} ใบเสร็จ (Expense_ID)`;
+      if (elExVat) elExVat.textContent = '฿' + formatMoney2(sumExVatTotal);
+      if (elVat) elVat.textContent = '฿' + formatMoney2(sumVatTotal);
+      if (elGrand) elGrand.textContent = '฿' + formatMoney2(sumGrandTotal);
+      if (elSub) elSub.textContent = `แสดงทั้งหมด ${rows.length} รายการสินค้า จาก ${receiptSet.size} ใบเสร็จ`;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="py-10 text-center text-slate-400">
+              ยังไม่มีรายการสินค้าที่ถอด VAT 7% ตามเงื่อนไขที่เลือก
+              <div class="text-[11px] mt-1">สามารถเพิ่มรายการสินค้าถอด VAT ได้ที่หน้า "เพิ่ม/แก้ไขรายการค่าใช้จ่าย" โดยติ๊กเลือกช่อง "ถอด VAT 7%"</div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      let html = '';
+      rows.forEach((v, idx) => {
+        const exp = expMap[v.expenseId];
+        const canEdit = canManageBudgetExpenses() && exp && exp._index >= 0;
+        const idHtml = canEdit
+          ? `<button type="button" onclick="openExpenseModal('edit', ${exp._index})" class="font-mono font-bold text-brand-700 hover:underline text-left">${escapeHtmlStr(v.expenseId || '-')}</button>`
+          : `<span class="font-mono font-bold text-slate-700">${escapeHtmlStr(v.expenseId || '-')}</span>`;
+        const expMeta = exp ? `<div class="text-[10px] text-slate-400 truncate max-w-[200px]" title="${escapeHtmlStr(exp.item || '')}">${escapeHtmlStr(exp.item || '')}${exp.date ? ' • ' + escapeHtmlStr(exp.date) : ''}</div>` : '';
+
+        html += `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-2.5 px-3 text-center text-slate-400 font-medium">${idx + 1}</td>
+            <td class="py-2.5 px-3">
+              ${idHtml}
+              ${expMeta}
+            </td>
+            <td class="py-2.5 px-3 font-semibold text-slate-800 whitespace-normal min-w-[180px]">${escapeHtmlStr(v.itemName || '-')}</td>
+            <td class="py-2.5 px-3 text-right text-slate-700">${formatMoney2(v.unitPrice)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${Number.isInteger(v.qty) ? v.qty.toLocaleString() : formatMoney2(v.qty)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${formatMoney2(v.exVatUnit)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${formatMoney2(v.vatUnit)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-sky-700 bg-sky-50/30">${formatMoney2(v.exVatTotal)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-amber-700 bg-amber-50/30">${formatMoney2(v.vatTotal)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-brand-700 bg-brand-50/30">${formatMoney2(v.grandTotal)}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+        <tr class="bg-slate-100 font-bold text-slate-800 border-t-2 border-slate-300">
+          <td colspan="3" class="py-3 px-3 text-right">รวมทั้งหมด (${rows.length} รายการ)</td>
+          <td class="py-3 px-3 text-right text-slate-700">${formatMoney2(sumUnitPrice)}</td>
+          <td class="py-3 px-3 text-right text-slate-800">${Number.isInteger(sumQty) ? sumQty.toLocaleString() : formatMoney2(sumQty)}</td>
+          <td class="py-3 px-3 text-right text-slate-700">${formatMoney2(sumExVatUnit)}</td>
+          <td class="py-3 px-3 text-right text-slate-700">${formatMoney2(sumVatUnit)}</td>
+          <td class="py-3 px-3 text-right text-sky-800 bg-sky-100/70">${formatMoney2(sumExVatTotal)}</td>
+          <td class="py-3 px-3 text-right text-amber-800 bg-amber-100/70">${formatMoney2(sumVatTotal)}</td>
+          <td class="py-3 px-3 text-right text-brand-800 bg-brand-100/70">${formatMoney2(sumGrandTotal)}</td>
+        </tr>
+      `;
+      tbody.innerHTML = html;
+    }
+
+    function exportVatTableToExcel() {
+      if (typeof XLSX === 'undefined') {
+        alert('กำลังโหลดโมดูล Excel กรุณารอครู่หนึ่งแล้วลองใหม่อีกครั้ง');
+        return;
+      }
+      const rows = getFilteredVatRows();
+      if (rows.length === 0) {
+        alert('ไม่พบรายการถอด VAT สำหรับส่งออก');
+        return;
+      }
+      const expMap = getExpenseByIdMap();
+      const headers = [
+        'ลำดับ',
+        'Expense_ID',
+        'รายการค่าใช้จ่าย (Expense)',
+        'วันที่เบิกจ่าย',
+        'รายการสินค้า',
+        'ราคาต่อหน่วย (รวม VAT)',
+        'ปริมาณ',
+        'ยอดซื้อไม่รวม VAT ต่อหน่วย',
+        'VAT ต่อหน่วย',
+        'ยอดซื้อไม่รวม VAT รวม',
+        'VAT รวม',
+        'ราคารวมทั้งหมด'
+      ];
+      let sumUnitPrice = 0, sumQty = 0, sumExVatUnit = 0, sumVatUnit = 0, sumExVatTotal = 0, sumVatTotal = 0, sumGrandTotal = 0;
+      const dataRows = rows.map((v, idx) => {
+        const exp = expMap[v.expenseId];
+        sumUnitPrice = roundMoney2(sumUnitPrice + (v.unitPrice || 0));
+        sumQty += (v.qty || 0);
+        sumExVatUnit = roundMoney2(sumExVatUnit + (v.exVatUnit || 0));
+        sumVatUnit = roundMoney2(sumVatUnit + (v.vatUnit || 0));
+        sumExVatTotal = roundMoney2(sumExVatTotal + (v.exVatTotal || 0));
+        sumVatTotal = roundMoney2(sumVatTotal + (v.vatTotal || 0));
+        sumGrandTotal = roundMoney2(sumGrandTotal + (v.grandTotal || 0));
+        return [
+          idx + 1,
+          v.expenseId || '',
+          exp?.item || '',
+          exp?.date || '',
+          v.itemName || '',
+          v.unitPrice || 0,
+          v.qty || 0,
+          v.exVatUnit || 0,
+          v.vatUnit || 0,
+          v.exVatTotal || 0,
+          v.vatTotal || 0,
+          v.grandTotal || 0
+        ];
+      });
+      dataRows.push([
+        'รวมทั้งหมด',
+        '',
+        `รวม ${rows.length} รายการ`,
+        '',
+        '',
+        sumUnitPrice,
+        sumQty,
+        sumExVatUnit,
+        sumVatUnit,
+        sumExVatTotal,
+        sumVatTotal,
+        sumGrandTotal
+      ]);
+
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...dataRows]);
+      const range = XLSX.utils.decode_range(ws['!ref']);
+      for (let R = 1; R <= range.e.r; ++R) {
+        [5, 7, 8, 9, 10, 11].forEach(c => {
+          const ref = XLSX.utils.encode_cell({ r: R, c });
+          if (ws[ref] && typeof ws[ref].v === 'number') {
+            ws[ref].t = 'n';
+            ws[ref].z = '#,##0.00';
+          }
+        });
+      }
+      ws['!cols'] = [
+        { wch: 8 }, { wch: 14 }, { wch: 24 }, { wch: 14 }, { wch: 28 },
+        { wch: 18 }, { wch: 10 }, { wch: 20 }, { wch: 14 }, { wch: 20 }, { wch: 14 }, { wch: 18 }
+      ];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'รายการถอด_VAT');
+      const d = new Date();
+      const pad2 = n => ('0' + n).slice(-2);
+      const fileDate = `${d.getFullYear() + 543}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+      XLSX.writeFile(wb, `รายการถอด_VAT_7%_${fileDate}.xlsx`);
+    }
+
+    // -------------------------------------------------------------
+    // VIEW 2.7: ผังบัญชี 3 มิติ (ชีท รหัส 3 มิติ)
+    // -------------------------------------------------------------
+    const DEFAULT_ACCOUNT3D_SUBCAT_ORDER = ['ตอบแทน', 'ใช้สอย', 'วัสดุ', 'โครงการอบรม', 'โครงการสัมมนา'];
+    const ACCOUNT3D_ORDER_LS_KEY = 'IACMU_ACCOUNT3D_SUBCAT_ORDER_V1';
+    let editingAccount3DSnapshot = null;
+    let tempAccount3DOrderList = [];
+
+    function getAccount3DSubcatOrder() {
+      const cfgRaw = sheetData.configs && sheetData.configs.ACCOUNT_3D_SUBCAT_ORDER;
+      if (cfgRaw) {
+        try {
+          const parsed = typeof cfgRaw === 'string' ? JSON.parse(cfgRaw) : cfgRaw;
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed.map(s => String(s).trim()).filter(Boolean);
+        } catch (e) {}
+      }
+      try {
+        const lsRaw = localStorage.getItem(ACCOUNT3D_ORDER_LS_KEY);
+        if (lsRaw) {
+          const parsed = JSON.parse(lsRaw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed.map(s => String(s).trim()).filter(Boolean);
+        }
+      } catch (e) {}
+      return [...DEFAULT_ACCOUNT3D_SUBCAT_ORDER];
+    }
+
+    function sortSubcategoriesByOrder(subcats) {
+      const order = getAccount3DSubcatOrder();
+      return [...subcats].sort((a, b) => {
+        const idxA = order.indexOf(a);
+        const idxB = order.indexOf(b);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return a.localeCompare(b, 'th');
+      });
+    }
+
+    function resolveBudgetCodesForSubcat(subCat, targetYear, groupYears) {
+      const budgets = sheetData.budgets || [];
+      const cleanSub = (subCat || '').trim();
+      if (!cleanSub) return [];
+
+      let matches = [];
+      if (targetYear && targetYear !== 'all') {
+        matches = budgets.filter(b => (b.subCategory || '').trim() === cleanSub && (b.fiscalYear || '').trim() === targetYear);
+      } else if (groupYears && groupYears.length > 0) {
+        matches = budgets.filter(b => (b.subCategory || '').trim() === cleanSub && groupYears.includes((b.fiscalYear || '').trim()));
+      }
+      if (matches.length === 0) {
+        matches = budgets
+          .filter(b => (b.subCategory || '').trim() === cleanSub)
+          .sort((a, b) => Number(b.fiscalYear || 0) - Number(a.fiscalYear || 0));
+      }
+      const uniqueCodes = [];
+      matches.forEach(b => {
+        if (b.code && !uniqueCodes.includes(b.code)) uniqueCodes.push(b.code);
+      });
+      return uniqueCodes;
+    }
+
+    function populateAccount3DFilters() {
+      const ySel = document.getElementById('acc3d-filter-year');
+      const sSel = document.getElementById('acc3d-filter-subcat');
+      const list = sheetData.account3dList || [];
+
+      if (ySel) {
+        const prevY = ySel.value || 'all';
+        const yearSet = new Set(getSortedBudgetYears());
+        list.forEach(a => { if (a.fiscalYear) yearSet.add(a.fiscalYear); });
+        const sortedYears = Array.from(yearSet).sort((a, b) => Number(b) - Number(a));
+        ySel.innerHTML = `<option value="all">ทั้งหมด</option>` + sortedYears.map(y => `<option value="${escapeHtmlStr(y)}">ปีงบประมาณ ${escapeHtmlStr(y)}</option>`).join('');
+        if (Array.from(ySel.options).some(o => o.value === prevY)) ySel.value = prevY;
+      }
+
+      if (sSel) {
+        const prevS = sSel.value || 'all';
+        const subSet = new Set();
+        list.forEach(a => { if (a.subCategory) subSet.add(a.subCategory); });
+        const sortedSubs = sortSubcategoriesByOrder(Array.from(subSet));
+        sSel.innerHTML = `<option value="all">ทั้งหมด</option>` + sortedSubs.map(s => `<option value="${escapeHtmlStr(s)}">${escapeHtmlStr(s)}</option>`).join('');
+        if (Array.from(sSel.options).some(o => o.value === prevS)) sSel.value = prevS;
+      }
+    }
+
+    function resetAccount3DFilters() {
+      const ySel = document.getElementById('acc3d-filter-year');
+      const sSel = document.getElementById('acc3d-filter-subcat');
+      const qInp = document.getElementById('acc3d-filter-search');
+      if (ySel) ySel.value = 'all';
+      if (sSel) sSel.value = 'all';
+      if (qInp) qInp.value = '';
+      renderAccount3DView();
+    }
+
+    function copyAccount3DCode(code, btnEl) {
+      if (!code) return;
+      const done = () => {
+        if (btnEl) {
+          const orig = btnEl.innerHTML;
+          btnEl.innerHTML = '✓ คัดลอกแล้ว';
+          btnEl.classList.add('bg-emerald-100', 'text-emerald-700', 'border-emerald-300');
+          setTimeout(() => {
+            btnEl.innerHTML = orig;
+            btnEl.classList.remove('bg-emerald-100', 'text-emerald-700', 'border-emerald-300');
+          }, 1400);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(done).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = code;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          done();
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        done();
+      }
+    }
+
+    function renderAccount3DView() {
+      const container = document.getElementById('account3d-groups-container');
+      if (!container) return;
+
+      const yFilter = document.getElementById('acc3d-filter-year')?.value || 'all';
+      const sFilter = document.getElementById('acc3d-filter-subcat')?.value || 'all';
+      const searchQ = (document.getElementById('acc3d-filter-search')?.value || '').trim().toLowerCase();
+      const canManage = canManageBudgetExpenses();
+
+      const allList = sheetData.account3dList || [];
+      const filtered = allList.filter(a => {
+        if (yFilter !== 'all' && a.fiscalYear !== yFilter) return false;
+        if (sFilter !== 'all' && a.subCategory !== sFilter) return false;
+        if (searchQ) {
+          const hay = `${a.fiscalYear} ${a.subCategory} ${a.item} ${a.accountCode}`.toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-10 card-shadow border border-slate-100 text-center text-slate-400 text-sm">
+            ไม่พบรายการผังบัญชี 3 มิติตามเงื่อนไขที่เลือก
+          </div>
+        `;
+        return;
+      }
+
+      const groupMap = {};
+      filtered.forEach(a => {
+        const key = a.subCategory || 'อื่นๆ';
+        if (!groupMap[key]) groupMap[key] = [];
+        groupMap[key].push(a);
+      });
+
+      const orderedSubcats = sortSubcategoriesByOrder(Object.keys(groupMap));
+
+      let html = '';
+      orderedSubcats.forEach((subCat, gIdx) => {
+        const rows = groupMap[subCat];
+        rows.sort((a, b) => Number(b.fiscalYear || 0) - Number(a.fiscalYear || 0));
+        const groupYears = Array.from(new Set(rows.map(r => r.fiscalYear).filter(Boolean)));
+        const budgetCodes = resolveBudgetCodesForSubcat(subCat, yFilter, groupYears);
+        const budgetCodeStr = budgetCodes.length > 0 ? budgetCodes.join(', ') : 'ไม่พบรหัสงบประมาณในชีท Budget';
+
+        let rowsHtml = '';
+        rows.forEach((r, rIdx) => {
+          const allIdx = allList.indexOf(r);
+          const safeCodeAttr = escapeHtmlStr(r.accountCode).replace(/'/g, '&#39;');
+          rowsHtml += `
+            <tr class="hover:bg-indigo-50/40 transition-colors group">
+              <td class="py-2.5 px-4 text-center text-slate-400 font-medium w-12">${rIdx + 1}</td>
+              <td class="py-2.5 px-3 font-semibold text-slate-800 min-w-[200px]">
+                ${escapeHtmlStr(r.item || '-')}
+                ${yFilter === 'all' && r.fiscalYear ? `<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">ปี ${escapeHtmlStr(r.fiscalYear)}</span>` : ''}
+              </td>
+              <td class="py-2.5 px-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <code onclick="copyAccount3DCode('${safeCodeAttr}', this.nextElementSibling)" title="คลิกเพื่อคัดลอกรหัส 3 มิติ" class="font-mono text-xs sm:text-[13px] font-semibold text-indigo-800 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/80 px-2.5 py-1 rounded-lg cursor-pointer select-all transition-colors break-all">${escapeHtmlStr(r.accountCode || '-')}</code>
+                  <button type="button" onclick="copyAccount3DCode('${safeCodeAttr}', this)" class="px-2 py-1 bg-white hover:bg-indigo-50 text-slate-600 hover:text-indigo-700 border border-slate-200 rounded-lg text-[11px] font-semibold transition-all whitespace-nowrap">
+                    📋 คัดลอก
+                  </button>
+                </div>
+              </td>
+              ${canManage ? `
+                <td class="py-2.5 px-3 text-center whitespace-nowrap w-28">
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" onclick="openAccount3DModal('edit', ${allIdx})" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-[11px] font-semibold transition-colors">แก้ไข</button>
+                    <button type="button" onclick="deleteAccount3DRecord(${allIdx})" class="px-2.5 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-[11px] font-semibold transition-colors">ลบ</button>
+                  </div>
+                </td>
+              ` : ''}
+            </tr>
+          `;
+        });
+
+        html += `
+          <div class="bg-white rounded-2xl card-shadow border border-slate-100 overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-indigo-50 via-purple-50/70 to-white border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="w-7 h-7 rounded-xl bg-brand-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">${gIdx + 1}</span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtmlStr(subCat)}</h3>
+                <span class="text-slate-300 font-bold">-</span>
+                <span class="font-mono text-xs sm:text-sm font-bold text-brand-700 bg-white border border-brand-200 px-3 py-0.5 rounded-full shadow-2xs">${escapeHtmlStr(budgetCodeStr)}</span>
+              </div>
+              <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-100/70 px-2.5 py-1 rounded-full">${rows.length} รายการ</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50/80 text-slate-500 font-semibold border-b border-slate-100">
+                  <tr>
+                    <th class="py-2 px-4 text-center w-12">#</th>
+                    <th class="py-2 px-3">รายการ (Col C)</th>
+                    <th class="py-2 px-3">ผังบัญชี / รหัส 3 มิติ (Col D)</th>
+                    ${canManage ? `<th class="py-2 px-3 text-center w-28">จัดการ</th>` : ''}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${rowsHtml}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function populateAccount3DModalBudgetOptions(fy, selectedSubCat) {
+      const sel = document.getElementById('acc3d-modal-budget-select');
+      if (!sel) return;
+      const rows = (sheetData.budgets || []).filter(b => b.fiscalYear === fy);
+      const govEntries = [];
+      const revEntries = [];
+      rows.forEach((b, idx) => {
+        const bucket = resolveBudgetTypeBucket(b.type, b.code);
+        const label = `${b.code} | ${b.subCategory || b.item || '-'}`;
+        const optHtml = `<option value="${idx}">${escapeHtmlStr(label)}</option>`;
+        if (bucket === 'แผ่นดิน') govEntries.push(optHtml);
+        else revEntries.push(optHtml);
+      });
+
+      let html = '<option value="">-- เลือกรหัสงบประมาณและหมวดย่อย --</option>';
+      if (govEntries.length > 0) html += `<optgroup label="เงินแผ่นดิน">${govEntries.join('')}</optgroup>`;
+      if (revEntries.length > 0) html += `<optgroup label="เงินรายได้">${revEntries.join('')}</optgroup>`;
+      sel.innerHTML = html;
+      sel._budgetRows = rows;
+
+      if (selectedSubCat) {
+        const matchIdx = rows.findIndex(b => (b.subCategory || '').trim() === selectedSubCat.trim());
+        if (matchIdx >= 0) {
+          sel.value = String(matchIdx);
+          document.getElementById('acc3d-modal-budget-code').value = rows[matchIdx].code || '';
+        }
+      }
+    }
+
+    function onAccount3DModalYearChange() {
+      const fy = document.getElementById('acc3d-modal-year')?.value || getCurrentThaiFiscalYearBE();
+      populateAccount3DModalBudgetOptions(fy, '');
+      document.getElementById('acc3d-modal-budget-code').value = '';
+    }
+
+    function onAccount3DModalBudgetSelect() {
+      const sel = document.getElementById('acc3d-modal-budget-select');
+      if (!sel || !sel._budgetRows) return;
+      const idx = parseInt(sel.value, 10);
+      if (isNaN(idx) || !sel._budgetRows[idx]) {
+        document.getElementById('acc3d-modal-budget-code').value = '';
+        return;
+      }
+      const b = sel._budgetRows[idx];
+      document.getElementById('acc3d-modal-budget-code').value = b.code || '';
+      document.getElementById('acc3d-modal-subcat').value = b.subCategory || '';
+    }
+
+    function openAccount3DModal(mode, accIdx = -1) {
+      if (!canManageBudgetExpenses()) {
+        alert('ขออภัย คุณไม่มีสิทธิ์เพิ่ม/แก้ไขผังบัญชี 3 มิติ (เฉพาะบุคลากรกลุ่มงานบริหารและธุรการ และผู้อำนวยการเท่านั้น)');
+        return;
+      }
+      const modal = document.getElementById('account3d-modal');
+      if (!modal) return;
+      const ySel = document.getElementById('acc3d-modal-year');
+      const sortedYears = getSortedBudgetYears();
+      if (ySel) {
+        ySel.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
+      }
+      const filterYear = document.getElementById('acc3d-filter-year')?.value;
+      const defaultYear = (filterYear && filterYear !== 'all') ? filterYear : (sortedYears[0] || getCurrentThaiFiscalYearBE());
+
+      document.getElementById('acc3d-modal-mode').value = mode;
+      editingAccount3DSnapshot = null;
+
+      if (mode === 'edit' && accIdx >= 0 && sheetData.account3dList[accIdx]) {
+        const a = sheetData.account3dList[accIdx];
+        editingAccount3DSnapshot = { ...a, accIdx };
+        document.getElementById('account3d-modal-title').innerHTML = '<span>✏️</span> แก้ไขรายการผังบัญชี 3 มิติ';
+        document.getElementById('acc3d-modal-row-num').value = a.sheetRow || '';
+        if (ySel) {
+          if (!Array.from(ySel.options).some(o => o.value === a.fiscalYear)) {
+            ySel.innerHTML += `<option value="${escapeHtmlStr(a.fiscalYear)}">${escapeHtmlStr(a.fiscalYear)}</option>`;
+          }
+          ySel.value = a.fiscalYear || defaultYear;
+        }
+        document.getElementById('acc3d-modal-budget-code').value = '';
+        populateAccount3DModalBudgetOptions(ySel.value, a.subCategory);
+        document.getElementById('acc3d-modal-subcat').value = a.subCategory || '';
+        document.getElementById('acc3d-modal-item').value = a.item || '';
+        document.getElementById('acc3d-modal-code').value = a.accountCode || '';
+      } else {
+        document.getElementById('account3d-modal-title').innerHTML = '<span>📐</span> เพิ่มรายการผังบัญชี 3 มิติ';
+        document.getElementById('acc3d-modal-row-num').value = '';
+        if (ySel) ySel.value = defaultYear;
+        document.getElementById('acc3d-modal-budget-code').value = '';
+        populateAccount3DModalBudgetOptions(ySel.value, '');
+        document.getElementById('acc3d-modal-subcat').value = '';
+        document.getElementById('acc3d-modal-item').value = '';
+        document.getElementById('acc3d-modal-code').value = '';
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeAccount3DModal() {
+      const modal = document.getElementById('account3d-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function saveAccount3DRecord(event) {
+      event.preventDefault();
+      if (!canManageBudgetExpenses()) {
+        alert('ขออภัย คุณไม่มีสิทธิ์บันทึกผังบัญชี 3 มิติ');
+        return;
+      }
+      const mode = document.getElementById('acc3d-modal-mode').value;
+      const fiscalYear = document.getElementById('acc3d-modal-year').value.trim();
+      const subCategory = document.getElementById('acc3d-modal-subcat').value.trim();
+      const item = document.getElementById('acc3d-modal-item').value.trim();
+      const accountCode = document.getElementById('acc3d-modal-code').value.trim();
+
+      if (!fiscalYear || !subCategory || !item || !accountCode) {
+        alert('กรุณากรอกข้อมูลให้ครบทุกช่อง');
+        return;
+      }
+
+      const btn = document.getElementById('acc3d-modal-submit-btn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      const payloadObj = {
+        mode,
+        rowNumber: parseInt(document.getElementById('acc3d-modal-row-num').value, 10) || 0,
+        fiscalYear,
+        subCategory,
+        item,
+        accountCode,
+        original: editingAccount3DSnapshot ? {
+          fiscalYear: editingAccount3DSnapshot.fiscalYear,
+          subCategory: editingAccount3DSnapshot.subCategory,
+          item: editingAccount3DSnapshot.item,
+          accountCode: editingAccount3DSnapshot.accountCode
+        } : null
+      };
+
+      try {
+        await sendToAppsScript({
+          action: 'saveAccount3D',
+          email: currentUser ? currentUser.email : '',
+          account3dData: payloadObj
+        });
+
+        if (mode === 'edit' && editingAccount3DSnapshot && editingAccount3DSnapshot.accIdx >= 0) {
+          sheetData.account3dList[editingAccount3DSnapshot.accIdx] = {
+            ...sheetData.account3dList[editingAccount3DSnapshot.accIdx],
+            fiscalYear,
+            subCategory,
+            item,
+            accountCode
+          };
+        } else {
+          sheetData.account3dList.push({
+            sheetRow: (sheetData.account3dList.length + 2),
+            fiscalYear,
+            subCategory,
+            item,
+            accountCode
+          });
+        }
+
+        closeAccount3DModal();
+        populateAccount3DFilters();
+        renderAccount3DView();
+        alert(mode === 'edit' ? 'แก้ไขรายการผังบัญชี 3 มิติเรียบร้อยแล้ว!' : 'เพิ่มรายการผังบัญชี 3 มิติเรียบร้อยแล้ว!');
+        setTimeout(() => syncAllSheetData(false), 1800);
+      } catch (err) {
+        alert('บันทึกผังบัญชีไม่สำเร็จ: ' + (err.message || err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    async function deleteAccount3DRecord(accIdx) {
+      if (!canManageBudgetExpenses()) {
+        alert('ขออภัย คุณไม่มีสิทธิ์ลบผังบัญชี 3 มิติ');
+        return;
+      }
+      const target = sheetData.account3dList[accIdx];
+      if (!target) return;
+      if (!confirm(`ต้องการลบรายการ "${target.item}" (${target.subCategory}) ใช่หรือไม่?`)) return;
+
+      try {
+        await sendToAppsScript({
+          action: 'deleteAccount3D',
+          email: currentUser ? currentUser.email : '',
+          account3dData: {
+            rowNumber: target.sheetRow || (accIdx + 2),
+            original: {
+              fiscalYear: target.fiscalYear,
+              subCategory: target.subCategory,
+              item: target.item,
+              accountCode: target.accountCode
+            }
+          }
+        });
+        sheetData.account3dList.splice(accIdx, 1);
+        populateAccount3DFilters();
+        renderAccount3DView();
+        alert('ลบรายการผังบัญชี 3 มิติเรียบร้อยแล้ว!');
+        setTimeout(() => syncAllSheetData(false), 1800);
+      } catch (err) {
+        alert('ลบรายการไม่สำเร็จ: ' + (err.message || err));
+      }
+    }
+
+    function openAccount3DOrderModal() {
+      const modal = document.getElementById('account3d-order-modal');
+      if (!modal) return;
+      const subSet = new Set(DEFAULT_ACCOUNT3D_SUBCAT_ORDER);
+      (sheetData.account3dList || []).forEach(a => { if (a.subCategory) subSet.add(a.subCategory); });
+      tempAccount3DOrderList = sortSubcategoriesByOrder(Array.from(subSet));
+      renderAccount3DOrderList();
+      modal.classList.remove('hidden');
+    }
+
+    function closeAccount3DOrderModal() {
+      const modal = document.getElementById('account3d-order-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderAccount3DOrderList() {
+      const container = document.getElementById('account3d-order-list');
+      if (!container) return;
+      container.innerHTML = tempAccount3DOrderList.map((sub, idx) => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center">${idx + 1}</span>
+            <span class="font-semibold text-slate-800 text-xs sm:text-sm">${escapeHtmlStr(sub)}</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="moveAccount3DOrderItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white hover:bg-brand-50 text-slate-700 border border-slate-200 font-bold text-xs disabled:opacity-30 disabled:cursor-not-allowed">↑</button>
+            <button type="button" onclick="moveAccount3DOrderItem(${idx}, 1)" ${idx === tempAccount3DOrderList.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-white hover:bg-brand-50 text-slate-700 border border-slate-200 font-bold text-xs disabled:opacity-30 disabled:cursor-not-allowed">↓</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function moveAccount3DOrderItem(idx, dir) {
+      const newIdx = idx + dir;
+      if (newIdx < 0 || newIdx >= tempAccount3DOrderList.length) return;
+      const tmp = tempAccount3DOrderList[idx];
+      tempAccount3DOrderList[idx] = tempAccount3DOrderList[newIdx];
+      tempAccount3DOrderList[newIdx] = tmp;
+      renderAccount3DOrderList();
+    }
+
+    function resetAccount3DOrderToDefault() {
+      const extras = tempAccount3DOrderList.filter(s => !DEFAULT_ACCOUNT3D_SUBCAT_ORDER.includes(s));
+      tempAccount3DOrderList = [...DEFAULT_ACCOUNT3D_SUBCAT_ORDER, ...extras];
+      renderAccount3DOrderList();
+    }
+
+    async function saveAccount3DCustomOrder() {
+      const btn = document.getElementById('acc3d-order-save-btn');
+      const origText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'กำลังบันทึก...'; }
+
+      const orderToSave = [...tempAccount3DOrderList];
+      try {
+        localStorage.setItem(ACCOUNT3D_ORDER_LS_KEY, JSON.stringify(orderToSave));
+      } catch (e) {}
+      if (!sheetData.configs) sheetData.configs = {};
+      sheetData.configs.ACCOUNT_3D_SUBCAT_ORDER = JSON.stringify(orderToSave);
+
+      try {
+        await sendToAppsScript({
+          action: 'saveAccount3DOrder',
+          email: currentUser ? currentUser.email : '',
+          orderData: { order: orderToSave }
+        });
+      } catch (err) {
+        console.warn('Could not persist order to Google Sheet Config (saved locally):', err);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = origText; }
+      }
+
+      closeAccount3DOrderModal();
+      populateAccount3DFilters();
+      renderAccount3DView();
+      alert('บันทึกลำดับการแสดงผลหมวดย่อยเรียบร้อยแล้ว!');
     }
     // -------------------------------------------------------------
     // GAUGE CHART & DETAIL TABS
